@@ -280,6 +280,11 @@ dialog .label{margin:18px 0 0;padding:0}
 #read{flex:0 1 auto;outline:0;overflow-y:auto;padding-bottom:16px}
 #read p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 #read hr{margin:20px 0;border:0;border-top:1px solid var(--line)}
+/* Рамка вокруг кнопки нужна только тем, кто ходит по кнопкам с клавиатуры */
+:root:not([data-keys]) :focus-visible{outline:0 !important}
+:root:not([data-keys]) .option:focus-visible{border-radius:0}
+/* Из-под нижнего окна не должны торчать подписи разделов */
+body:has(dialog[open]:not(.high,.fan)) nav{visibility:hidden}
 /* Вход в облако */
 .login input{display:block;width:100%;height:52px;border:0;border-radius:0;outline:0;padding:0 16px;background:none;color:inherit;font:inherit}
 .login input + input{border-top:1px solid var(--line)}
@@ -2529,6 +2534,8 @@ if (window.visualViewport) {
   seenPart.addEventListener('resize', fitScreen);
   seenPart.addEventListener('scroll', fitScreen);
 }
+addEventListener('keydown', e => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) document.documentElement.dataset.keys = ''; }, true);
+addEventListener('pointerdown', () => { delete document.documentElement.dataset.keys; }, true);
 if (!fromLetter()) start();
 if (!HERE_FILE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
