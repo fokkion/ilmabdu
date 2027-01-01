@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>IlmAbdu</title>
+<title>IlMAbdu</title>
 <meta name="theme-color" content="#141416">
-<meta name="apple-mobile-web-app-title" content="IlmAbdu">
+<meta name="apple-mobile-web-app-title" content="IlMAbdu">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -585,7 +585,7 @@ const firstKinds = () => KINDS.filter(k => k.id !== 'Слово').map(k => ({ ..
 /* Новое устройство: сначала вход, записи придут из облака */
 function welcome() {
   $('add').hidden = $('find').hidden = document.querySelector('nav').hidden = true;
-  $('title').textContent = 'IlmAbdu';
+  $('title').textContent = 'IlMAbdu';
   $('list').replaceChildren(make('p', 'empty', 'Войди, и твои записи появятся на этом устройстве'), loginForm(() => {
     document.querySelector('nav').hidden = false;
     show({ type: 'library' });
