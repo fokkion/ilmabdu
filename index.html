@@ -111,6 +111,9 @@ nav [aria-current] svg{color:var(--tint);background:color-mix(in srgb,var(--tint
 /* Начало последней записи — всегда одна строка; арабское видно с начала */
 .records .title small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 .records .new-item .badge{width:42px}
+.records > .new-item:only-child{min-height:60px}
+.records > .new-item:only-child .badge{height:42px;border-radius:12px;background:color-mix(in srgb,var(--i-ash) 14%,transparent)}
+.records > .new-item:only-child .badge svg{width:24px;height:24px}
 dialog .new-item .badge.tint{width:36px;height:36px;margin-left:-6px;color:var(--tint);background:color-mix(in srgb,var(--i-ash) 14%,transparent)}
 .reading-head{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}
 .reading-head .label{margin:0}
@@ -1003,9 +1006,10 @@ function renderRecords() {
   const all = countedRow('Все записи', notes.filter(n => !isWord(n)).length, () => show({ type: 'all' }));
   all.prepend(badge(icon('M12 4l8.500 4.500L12 13 3.500 8.500zM3.500 12.500L12 17l8.500-4.500M3.500 16.500L12 21l8.500-4.500'), 'ash'));
   const form = plusForm('kind', render, true);
-  const list = group(...kinds.map(kindRow), form);
-  list.classList.add('records');
-  $('list').replaceChildren(group(all), list);
+  /* Добавление — отдельной карточкой, чтобы не путать с самими категориями */
+  const list = group(...kinds.map(kindRow)), add = group(form);
+  for (const box of [list, add]) box.classList.add('records');
+  $('list').replaceChildren(group(all), ...(kinds.length ? [list] : []), add);
 }
 function askAdd() {
   const title = make('span', '', 'Добавить');
