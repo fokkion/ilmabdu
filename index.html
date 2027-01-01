@@ -284,10 +284,19 @@ dialog .label{margin:18px 0 0;padding:0}
 .login input{display:block;width:100%;height:52px;border:0;border-radius:0;outline:0;padding:0 16px;background:none;color:inherit;font:inherit}
 .login input + input{border-top:1px solid var(--line)}
 .login .enter{display:block;width:100%;min-height:52px;margin-top:4px;border-radius:14px;background:var(--text);color:var(--bg);font-weight:600;text-align:center}
-.login .enter:disabled{opacity:.5}
+.login .enter:disabled,.login .forgot:disabled{opacity:.5}
+.login .forgot{display:block;min-height:44px;margin:6px auto 0;padding:0 16px;color:var(--muted);text-align:center}
+dialog .login .forgot{margin-bottom:-12px}
+.login input:read-only{color:var(--muted)}
 dialog .login .group{border:0;background:var(--surface2)}
 dialog .login .empty{margin:0 0 12px}
-dialog .who{color:var(--muted);overflow-wrap:anywhere}
+#list .cloud{margin-top:24px}
+.pair ~ .empty:empty{display:none}
+dialog .who{display:flex;align-items:center;gap:12px;margin-top:6px;padding:12px 14px;border-radius:14px;background:var(--surface2)}
+.who div{min-width:0}
+.who b{display:block;font-weight:600;overflow-wrap:anywhere}
+dialog .leave{display:block;width:100%;min-height:52px;margin:10px 0 12px;border-radius:14px;background:var(--surface2);color:var(--bad);font-weight:600;text-align:center}
+.window-head + .empty:last-child{margin:0 0 14px}
 .error{color:var(--bad);margin:0 0 12px;font-size:15px}
 .shelves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .shelf{min-width:0;min-height:124px;border-radius:18px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.25;background:var(--surface2);background:color-mix(in srgb,var(--tint) 16%,var(--bg))}
@@ -1320,6 +1329,12 @@ $('ask').onpointerdown = e => {
   pressedOutside = e.target === $('ask') && ($('ask').className === 'fan' || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
 };
 $('ask').onclick = e => { if (pressedOutside && e.target === $('ask')) $('ask').close(); };
+/* Телефон не всегда присылает нажатие мимо окна, поэтому ловим и само касание */
+$('ask').addEventListener('touchend', e => {
+  if (!pressedOutside || e.target !== $('ask')) return;
+  e.preventDefault();
+  $('ask').close();
+});
 const ARABIC = /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc]+(?:[^\p{L}\n]*[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc]+)*/gu;
 /* Арабские слова в тексте оборачиваются, чтобы показать их крупнее */
 function enlarge(part) {
@@ -1715,10 +1730,10 @@ function renderMenu(message = '') {
       fact(MARK, 'blue', 'Записей', notes.filter(n => !isWord(n)).length),
       fact(SIGNS.letters[1], 'ochre', 'Слов в словаре', notes.filter(isWord).length),
       fact(SIGNS.pen[1], 'plum', 'Мыслей в дневнике', diary.length)),
-    ...cloudRow().map(x => { x.classList.add('every'); return x; }),
     make('p', 'label gap', 'Копия'),
     pair,
-    file, note);
+    file, note,
+    ...cloudRow().map(x => { x.classList.add('cloud'); return x; }));
 }
 function backup() {
   return JSON.stringify({ app: 'biblioteka', version: 3, saved: new Date().toISOString(), shelves, books, kinds, notes, diary }, null, 1);
@@ -2177,6 +2192,7 @@ $('done').onclick = () => {
    base — какими записи были при последнем обмене: по нему видно, что изменили здесь, а что на другом устройстве.
    Вход нужен один раз; пароль не сохраняется */
 const CLOUD = { url: 'https://nuckmuvtsvmienttuvss.supabase.co', key: 'sb_publishable_qJFkHxNx0wEwGhcZSjVjBw_aTcfsPQY' };
+const SITE = 'https://fokkion.github.io/ilmabdu/';   // сюда ведёт ссылка из письма
 const LOGIN = 'knigi-login';
 let login = null, cloudSays = '', syncing = false, syncAgain = false, syncTimer = null, asked = null;
 try { login = JSON.parse(localStorage.getItem(LOGIN)); } catch (e) {}
@@ -2188,10 +2204,10 @@ function setLogin(next) {
 const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sorted(x[k])])) : x;
 const canon = x => JSON.stringify(sorted(JSON.parse(JSON.stringify(x))));
 class NoLogin extends Error {}
-async function reach(path, body, token) {
+async function reach(path, body, token, method) {
   const stop = new AbortController(), late = setTimeout(() => stop.abort(), 20000);
   try {
-    const answer = await fetch(CLOUD.url + path, { method: body ? 'POST' : 'GET', signal: stop.signal, cache: 'no-store',
+    const answer = await fetch(CLOUD.url + path, { method: method || (body ? 'POST' : 'GET'), signal: stop.signal, cache: 'no-store',
       headers: { apikey: CLOUD.key, ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) },
       body: body && JSON.stringify(body) });
     const result = await answer.json().catch(() => null);
@@ -2335,8 +2351,7 @@ function syncSoon() {
 }
 function say(state) {
   cloudSays = state;
-  const line = document.getElementById('cloud-says');
-  if (line) line.textContent = cloudText();
+  for (const line of document.querySelectorAll('.cloud-says')) line.textContent = cloudText();
 }
 const cloudText = () => ({ ok: 'Всё сохранено', offline: 'Нет интернета. Отправлю, когда появится', wait: 'Облако не отвечает. Пробую ещё', login: 'Нужно войти ещё раз' }[cloudSays] || 'Обмениваюсь…');
 addEventListener('online', syncSoon);
@@ -2363,7 +2378,22 @@ function loginForm(after) {
   message.hidden = true;
   if (login && login.email) email.value = login.email;
   box.append(email, password);
-  form.append(box, message, button);
+  const forgot = make('button', 'forgot', 'Забыл пароль');
+  forgot.type = 'button';
+  forgot.onclick = async () => {
+    const to = email.value.trim(), tell = text => { message.textContent = text; message.hidden = false; };
+    if (!to) { tell('Впиши почту, на неё придёт письмо'); return email.focus(); }
+    forgot.disabled = true;
+    message.hidden = true;
+    try {
+      await reach('/auth/v1/recover?redirect_to=' + encodeURIComponent(HERE_FILE ? SITE : location.origin + location.pathname), { email: to });
+      tell('Письмо отправлено. Открой в нём ссылку и придумай новый пароль');
+    } catch (e) {
+      tell(e.status === 429 ? 'Письма уже отправлялись. Попробуй позже' : e.status ? 'Письмо не отправилось. Проверь почту и попробуй позже' : 'Не получилось. Проверь интернет');
+    }
+    forgot.disabled = false;
+  };
+  form.append(box, message, button, forgot);
   form.noValidate = true;
   form.onsubmit = async e => {
     e.preventDefault();
@@ -2386,34 +2416,106 @@ function loginForm(after) {
   };
   return form;
 }
-function askCloud() {
-  const head = make('div', 'window-head', 'Облако');
-  head.id = 'ask-title';
-  if (!login || !login.refresh) return openWindow(true, head, loginForm(() => { $('ask').close(); renderMenu(); sync(); }));
-  const who = make('p', 'who', login.email), out = option('Выйти', null, async () => {
-    if (!HERE_FILE) {
-      await sync();
-      if (cloudSays !== 'ok') { note.textContent = 'Сначала нужно отправить записи в облако, а интернета нет'; note.hidden = false; return; }
-    }
-    const token = login.access;
-    setLogin(null);
-    fetch(CLOUD.url + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: CLOUD.key, Authorization: 'Bearer ' + token } }).catch(() => {});
-    await shelf('cloud', null);
-    if (!HERE_FILE) { await shelf('data', null); location.reload(); return; }
-    $('ask').close();
-    renderMenu();
-  });
-  const note = make('p', 'empty');
-  note.hidden = true;
-  note.setAttribute('role', 'alert');
-  out.firstChild.append(make('small', '', HERE_FILE ? 'Записи на этом Маке останутся' : 'Записи останутся в облаке, с этого устройства уберутся'));
-  openWindow(true, head, who, out, note);
+/* Где печатают — окно сверху, чтобы не закрыла клавиатура; остальное внизу, под рукой */
+function letterPage(title, ...content) {
+  $('add').hidden = $('find').hidden = document.querySelector('nav').hidden = true;
+  $('title').textContent = title;
+  $('list').replaceChildren(...content);
 }
+/* Открыли ссылку из письма: вместо приложения показываем новый пароль.
+   На айфоне письмо открывается в Safari, а не в приложении с иконки, поэтому здесь не входим, а только меняем пароль */
+function fromLetter() {
+  const said = new URLSearchParams(location.hash.slice(1));
+  const token = said.get('type') === 'recovery' && said.get('access_token');
+  if (!token && !said.get('error_code')) return false;
+  history.replaceState(null, '', location.pathname);
+  const enterPage = text => {
+    const b = make('button', 'enter', text), box = make('div', 'login');
+    b.onclick = () => location.reload();
+    box.append(b);
+    return box;
+  };
+  if (!token) {
+    letterPage('Ссылка устарела', make('p', 'empty', 'Открой вход и нажми «Забыл пароль» ещё раз. Действует только ссылка из последнего письма'), enterPage('Открыть вход'));
+    return true;
+  }
+  let email = '';
+  try { email = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || ''; } catch (e) {}
+  const form = make('form', 'login'), box = make('div', 'group'), who = make('input'), password = make('input');
+  const message = make('p', 'empty'), button = make('button', 'enter', 'Сохранить пароль');
+  who.type = 'email';
+  who.value = email;
+  who.readOnly = true;
+  who.autocomplete = 'username';
+  who.setAttribute('aria-label', 'Почта');
+  password.type = 'password';
+  password.placeholder = 'Новый пароль';
+  password.setAttribute('aria-label', 'Новый пароль');
+  password.autocomplete = 'new-password';
+  message.setAttribute('role', 'alert');
+  message.hidden = true;
+  if (email) box.append(who);
+  box.append(password);
+  form.append(box, message, button);
+  form.noValidate = true;
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const oops = text => { message.textContent = text; message.hidden = false; };
+    if (password.value.length < 6) return oops('Нужно не меньше 6 знаков');
+    button.disabled = true;
+    message.hidden = true;
+    try {
+      await reach('/auth/v1/user', { password: password.value }, token, 'PUT');
+      reach('/auth/v1/logout?scope=local', {}, token).catch(() => {});
+      letterPage('Пароль изменён', make('p', 'empty', 'Теперь открой IlMAbdu и войди с новым паролем. На других устройствах тоже может понадобиться войти ещё раз. Записи останутся на месте'), enterPage('Войти здесь'));
+    } catch (e) {
+      button.disabled = false;
+      oops(e.message === 'same_password' ? 'Это старый пароль. Придумай другой' : e.message === 'weak_password' ? 'Слишком простой пароль. Придумай длиннее' : e.status === 401 || e.status === 403 ? 'Ссылка устарела. Запроси письмо ещё раз' : 'Не получилось. Проверь интернет');
+    }
+  };
+  letterPage('Новый пароль', make('p', 'empty', 'Придумай новый пароль для IlMAbdu'), form);
+  return true;
+}
+addEventListener('hashchange', () => { if (/type=recovery|error_code=/.test(location.hash)) location.reload(); });
+function cloudWindow(high, ...content) {
+  const head = make('div', 'window-head', 'Облако'), close = make('button', 'icon');
+  head.id = 'ask-title';
+  close.setAttribute('aria-label', 'Закрыть');
+  close.innerHTML = icon('M6 6l12 12M18 6L6 18');
+  close.onclick = () => $('ask').close();
+  close.autofocus = true;   // иначе на телефоне сразу выскакивает клавиатура
+  head.append(close);
+  openWindow(high, head, ...content);
+}
+function askCloud() {
+  if (!login || !login.refresh) return cloudWindow(true, loginForm(() => { $('ask').close(); renderMenu(); sync(); }));
+  const card = make('div', 'who'), text = make('div'), leave = make('button', 'leave', 'Выйти');
+  text.append(make('b', '', login.email), make('small', 'cloud-says', cloudText()));
+  card.append(badge(icon(CLOUD_SIGN), 'sky'), text);
+  leave.onclick = () => {
+    $('ask').close();
+    ask('Выйти из облака?', [['Выйти', HERE_FILE ? 'Записи на этом Маке останутся' : 'Записи останутся в облаке, с этого устройства уберутся', leaveCloud]]);
+  };
+  cloudWindow(false, card, leave);
+}
+async function leaveCloud() {
+  if (!HERE_FILE) {
+    await sync();
+    if (cloudSays !== 'ok') return cloudWindow(false, make('p', 'empty', 'Выйти пока нельзя: не все записи отправлены в облако. Проверь интернет и попробуй ещё раз'));
+  }
+  const token = login.access;
+  setLogin(null);
+  fetch(CLOUD.url + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: CLOUD.key, Authorization: 'Bearer ' + token } }).catch(() => {});
+  await shelf('cloud', null);
+  if (!HERE_FILE) { await shelf('data', null); location.reload(); return; }
+  renderMenu();
+}
+const CLOUD_SIGN = 'M7 18.500a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 9.500a4.500 4.500 0 0 1-.5 9z';
 function cloudRow() {
   if (!CLOUD.url) return [];
   const on = login && login.refresh;
-  const row = pictureRow(icon('M7 18.500a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 9.500a4.500 4.500 0 0 1-.5 9z'), 'sky', on ? 'Облако' : 'Войти в облако', on ? cloudText() : login ? cloudText() : 'Записи будут на всех твоих устройствах', askCloud);
-  row.querySelector('small').id = on ? 'cloud-says' : '';
+  const row = pictureRow(icon(CLOUD_SIGN), 'sky', on ? 'Облако' : 'Войти в облако', on ? cloudText() : login ? cloudText() : 'Записи будут на всех твоих устройствах', askCloud);
+  if (on) row.querySelector('small').classList.add('cloud-says');
   return [group(row)];
 }
 /* Клавиатура телефона закрывает низ экрана, и страница об этом не знает: подгоняем высоту сами */
@@ -2427,7 +2529,7 @@ if (window.visualViewport) {
   seenPart.addEventListener('resize', fitScreen);
   seenPart.addEventListener('scroll', fitScreen);
 }
-start();
+if (!fromLetter()) start();
 if (!HERE_FILE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
