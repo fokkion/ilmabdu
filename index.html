@@ -22,6 +22,10 @@
 --i-wine:#ee9a5f;--i-moss:#5cbf86;--i-blue:#7d9cf5;--i-brown:#ef85a5;--i-plum:#b394ee;--i-ochre:#e0b24a;--i-teal:#4fc0cf;--i-ash:#b4b4bc;
 --i-red:#f4807a;--i-coffee:#c9a084;--i-olive:#b3b36a;--i-lime:#97d957;--i-mint:#7fe3c4;--i-sky:#6fbdf2;--i-lilac:#dd8ae6;--i-steel:#93adc6}
 *{box-sizing:border-box}
+/* Сам экран стоит на месте, двигаются только списки внутри */
+html{overflow:hidden}
+html,body{overscroll-behavior:none}
+#list,#text,#read,dialog{overscroll-behavior-y:contain}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 var(--sans);-webkit-text-size-adjust:100%}
 .screen{max-width:560px;height:100vh;height:var(--tall,100dvh);margin:0 auto;padding:env(safe-area-inset-top) 20px 0;display:flex;flex-direction:column}
@@ -2541,6 +2545,22 @@ if (window.visualViewport) {
   seenPart.addEventListener('resize', fitScreen);
   seenPart.addEventListener('scroll', fitScreen);
 }
+/* Айфон тянет весь экран, если под пальцем нечему прокручиваться: такое движение отменяем.
+   Ползунки, поля по горизонтали, выделение текста и увеличение двумя пальцами не трогаем */
+let touched = 0, still = null;
+addEventListener('touchstart', e => { touched = Date.now(); still = null; }, { passive: true });
+addEventListener('touchmove', e => {
+  if (e.touches.length > 1 || !e.cancelable) return;
+  if (still === null) {
+    still = Date.now() - touched < 400;
+    for (let el = e.target; still && el instanceof Element && el !== document.body; el = el.parentElement) {
+      const how = getComputedStyle(el), scrolls = (way, more) => more && /auto|scroll/.test(way);
+      if (el.type === 'range' || scrolls(how.overflowY, el.scrollHeight > el.clientHeight) || scrolls(how.overflowX, el.scrollWidth > el.clientWidth)) still = false;
+      if (el.tagName === 'DIALOG') break;
+    }
+  }
+  if (still) e.preventDefault();
+}, { passive: false });
 addEventListener('keydown', e => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) document.documentElement.dataset.keys = ''; }, true);
 addEventListener('pointerdown', () => { delete document.documentElement.dataset.keys; }, true);
 if (!fromLetter()) start();
