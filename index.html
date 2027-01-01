@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IlmAbdu</title>
+<meta name="theme-color" content="#141416">
+<meta name="apple-mobile-web-app-title" content="IlmAbdu">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--bg:#f6f5f2;--surface:#fff;--surface2:#efede8;--text:#1d1d1f;--muted:#67676c;--line:#e2dfd8;--bad:#c43d3d;--mark:#ffe9a8;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--serif:ui-serif,"New York",Georgia,"Geeza Pro","Times New Roman",serif;
+--i-wine:#b3541e;--i-moss:#23794a;--i-blue:#2f5bd3;--i-brown:#b83a62;--i-plum:#7a4bc2;--i-ochre:#8a6209;--i-teal:#0f7480;--i-ash:#5f6066;
+--i-red:#c0323a;--i-coffee:#7d5238;--i-olive:#6b6a1e;--i-lime:#487f10;--i-mint:#0f8468;--i-sky:#1b74b5;--i-lilac:#a03fae;--i-steel:#4b6884}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141416;--surface:#1e1e21;--surface2:#28282c;--text:#f2f2f4;--muted:#9a9aa2;--line:#333338;--bad:#ee7d7d;--mark:#5c4a12;
+--i-wine:#ee9a5f;--i-moss:#5cbf86;--i-blue:#7d9cf5;--i-brown:#ef85a5;--i-plum:#b394ee;--i-ochre:#e0b24a;--i-teal:#4fc0cf;--i-ash:#b4b4bc;
+--i-red:#f4807a;--i-coffee:#c9a084;--i-olive:#b3b36a;--i-lime:#97d957;--i-mint:#7fe3c4;--i-sky:#6fbdf2;--i-lilac:#dd8ae6;--i-steel:#93adc6}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141416;--surface:#1e1e21;--surface2:#28282c;--text:#f2f2f4;--muted:#9a9aa2;--line:#333338;--bad:#ee7d7d;--mark:#5c4a12;
+--i-wine:#ee9a5f;--i-moss:#5cbf86;--i-blue:#7d9cf5;--i-brown:#ef85a5;--i-plum:#b394ee;--i-ochre:#e0b24a;--i-teal:#4fc0cf;--i-ash:#b4b4bc;
+--i-red:#f4807a;--i-coffee:#c9a084;--i-olive:#b3b36a;--i-lime:#97d957;--i-mint:#7fe3c4;--i-sky:#6fbdf2;--i-lilac:#dd8ae6;--i-steel:#93adc6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 var(--sans);-webkit-text-size-adjust:100%}
+.screen{max-width:560px;height:100vh;height:var(--tall,100dvh);margin:0 auto;padding:env(safe-area-inset-top) 20px 0;display:flex;flex-direction:column}
+header,footer{flex:none;min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+footer{margin-top:auto}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0;min-width:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:8px}
+.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#heading{flex:1;min-width:0}
+#title{outline:0}
+header{box-sizing:border-box;padding:10px 0}
+#by{margin:2px 0 0;font-size:14px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}
+#title.long{font-size:21px;line-height:1.25;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#back,#leave{flex:none;width:44px;margin:0 -12px 0 -10px;display:flex;align-items:center;justify-content:center}
+#home{position:relative}
+/* Полоска прокрутки ложится на край карточек, поэтому её не видно; прокрутка работает */
+*{scrollbar-width:none}
+::-webkit-scrollbar{display:none}
+#list{flex:1;overflow-y:auto;padding:4px 0 88px}
+#add{position:absolute;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));width:52px;height:52px;margin-left:-26px;border:1.5px solid var(--text);border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center}
+#add:focus-visible{border-radius:50%}
+nav{flex:none;display:flex;justify-content:space-around;padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;line-height:1.3;color:var(--muted)}
+nav button[aria-current]{color:var(--text);font-weight:600}
+/* Открытый раздел — на подложке своего цвета, как книги и строки в меню */
+nav svg{box-sizing:content-box;padding:4px 11px;border-radius:11px}
+nav [aria-current] svg{color:var(--tint);background:color-mix(in srgb,var(--tint) 16%,transparent)}
+#tab-library{--tint:var(--i-wine)}
+#tab-records{--tint:var(--i-blue)}
+#tab-words{--tint:var(--i-ochre)}
+#tab-diary{--tint:var(--i-plum)}
+/* Пять разделов на узком экране: подписи мельче, края шире */
+@media (max-width:359px){nav{margin:0 -14px}nav button{font-size:10.5px}}
+#tab-menu{--tint:var(--i-teal)}
+.group,.note,#list > .new-item{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.group,#list > .new-item{overflow:hidden;margin-bottom:12px}
+.note{display:block;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px}
+.note span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--serif);line-height:1.5}
+.note small{display:block;margin-top:6px;font-size:14px;color:var(--muted)}
+.note b{font-weight:600}
+.page{background:none;border:0;border-radius:0;margin:0;padding:22px 0}
+.page:first-child{padding-top:8px}
+.page + .page{border-top:1px solid var(--line)}
+.page span{-webkit-line-clamp:8;font-size:19px;line-height:1.55}
+.page small{margin-top:10px}
+.empty{color:var(--muted);margin:10px 0}
+.options{flex:none;max-height:60vh;overflow-y:auto}
+#books .option small{display:block;margin-top:1px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sheet .options .badge.tint{width:34px;height:34px;border-radius:10px}
+#sheet .options .badge.tint svg{width:20px;height:20px}
+#sheet .options .badge.none{background:none;color:var(--muted)}
+/* «Новая…» всегда внизу на виду, даже если список длинный */
+#sheet .options .new-item{position:sticky;bottom:0;background:var(--surface)}
+#sheet .options{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.option{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:52px;padding:11px 16px;line-height:1.4;text-align:left;border-top:1px solid var(--line)}
+.option > span{min-width:0;overflow-wrap:anywhere}
+.option[aria-pressed=true]{font-weight:600}
+.option[aria-pressed=true]::after{content:"✓";content:"✓" / ""}
+.option small{flex:none;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.option:focus-visible{outline-offset:-3px}
+.new-item{display:flex;flex-wrap:wrap;gap:0 16px;padding:0 16px;border-top:1px solid var(--line)}
+.new-item input{flex:1;min-width:0;height:52px;border:0;border-radius:0;outline:0;padding:0;background:none;color:inherit;font:inherit}
+.new-item p{flex:0 0 100%;margin:0 0 12px;font-size:15px}
+.badge{flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center}
+.badge svg{width:20px;height:20px}
+.option .badge{margin:-2px 0}
+.badge + span{flex:1}
+.option:has(> .badge),.new-item:has(> .badge){gap:0 12px;align-items:center}
+.new-item .badge{background:none;color:var(--muted)}
+/* Подложка везде серая, цветной только рисунок: иначе слишком пёстро */
+.badge.tint{width:42px;height:42px;border-radius:12px;color:var(--tint);background:var(--surface2);background:color-mix(in srgb,var(--i-ash) 14%,transparent)}
+.badge.tint svg{width:24px;height:24px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair ~ .empty{margin:0;padding:12px 16px 0}
+.pair button{min-height:54px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-weight:600;text-align:center}
+.fact b{flex:none;font-size:21px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.option .title{display:block}
+.option .title small{display:block;margin-top:1px;font-size:14px;font-weight:400}
+/* Начало последней записи — всегда одна строка; арабское видно с начала */
+.records .title small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.records .new-item .badge{width:42px}
+dialog .new-item .badge.tint{width:36px;height:36px;margin-left:-6px;color:var(--tint);background:color-mix(in srgb,var(--i-ash) 14%,transparent)}
+.reading-head{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}
+.reading-head .label{margin:0}
+.switch{display:grid;grid-template-columns:1fr 1fr;box-sizing:border-box;width:128px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.switch button{position:relative;min-height:28px;padding:0;text-align:center;border-radius:7px;font-size:14px;line-height:1;color:var(--muted)}
+.switch button::after{content:"";position:absolute;inset:-8px 0}   /* нажимать легче, чем кажется по размеру */
+.switch [aria-pressed=true]{background:var(--surface2);background:light-dark(#eceae5,#3c3c42);color:var(--text)}
+.names{display:flex;align-items:center;padding:4px 4px 0}
+.names button:disabled{opacity:.25;cursor:default}
+.names .icon{margin:0;color:var(--muted)}
+.name{flex:1;min-width:0;overflow:clip;font-weight:600}
+.name div{display:flex}
+.name span{flex:0 0 100%;text-align:center}
+.track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.track section{flex:0 0 100%;box-sizing:border-box;padding:2px 16px 14px;scroll-snap-align:start;scroll-snap-stop:always;text-align:center}
+.track .big{display:block;font-size:44px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.track .about{color:var(--muted);font-size:15px}
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-rows:88px;gap:0 2px;margin-top:16px}
+.days i{grid-row:1;align-self:end;min-height:3px;border-radius:3px 3px 1px 1px;background:color-mix(in srgb,var(--muted) 38%,var(--surface))}
+.days i.later{opacity:.4}
+.days i.read{display:flex;flex-direction:column-reverse;gap:1px;overflow:hidden;background:none}
+.days b{flex:1 1 0;min-height:2px}
+.days.year{display:flex;gap:0;margin:16px -4px 0}
+.year button{flex:1 1 0;min-width:0;padding:0 2px;border-radius:8px;text-align:center}
+.year button > span{display:flex;align-items:flex-end;height:88px}
+.year i{flex:1}
+.year small{display:block;font-size:11px;letter-spacing:-.02em}
+@media (max-width:359px){.year small{font-size:12px}.year small span{display:none}}
+.days small{grid-row:2;justify-self:center;margin-top:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+.months .hint{margin:0;padding:0 16px 14px;font-size:14px;text-align:center;color:var(--muted)}
+.every{margin-top:12px}
+.bar{display:block;height:3px;margin-top:8px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px;background:var(--tint)}
+/* Строка чтения — часть заголовка книги, без карточки */
+.reading{flex-wrap:wrap;gap:0 16px;min-height:44px;margin:-6px 0 14px;padding:4px 0;border:0;font-size:15px;color:var(--muted)}
+.reading > span:first-child{flex:1}
+.reading .percent{color:var(--text);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.reading .bar{flex:0 0 100%;height:4px;margin:6px 0 4px}
+.reading:focus-visible{outline-offset:2px}
+/* Окно чтения в цвете книги: число, ползунок, четыре состояния */
+.pages{display:flex;align-items:baseline;gap:8px;color:var(--muted)}
+.pages input{box-sizing:content-box;min-width:0;height:33px;border:0;border-bottom:1.5px solid var(--line);border-radius:0;outline:0;padding:0;background:none;color:var(--muted);font:inherit;font-variant-numeric:tabular-nums;text-align:left}
+.pages input:first-of-type{height:44px;color:var(--text);font-size:32px;font-weight:600}
+.pages input:focus{border-color:var(--tint)}
+.pages .percent{margin-left:auto;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--tint)}
+/* Книга в планах: страницы ещё нет, только объём. Высота та же, чтобы кнопки не прыгали */
+.planned{display:flex;flex-direction:column;justify-content:center;min-height:98px}
+.planned .pages{justify-content:center}
+.planned .pages > :not(.total),.planned .slide,form:not(.planned) .tail{display:none}
+.planned .pages input.total{height:44px;color:var(--text);font-size:32px;font-weight:600}
+.slide{display:block;width:100%;height:44px;margin:8px 0 0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer;touch-action:pan-y}
+.slide::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--tint) var(--at),var(--line) var(--at))}
+.slide::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--tint) var(--at),var(--line) var(--at))}
+.slide::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.12);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.slide::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.12);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.slide:focus{outline:0}
+.slide:focus-visible::-webkit-slider-thumb{outline:2px solid var(--text);outline-offset:2px}
+.slide:disabled{opacity:.45;cursor:default}
+.states{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px -8px 0}
+.states button{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:4px 0;font-size:13px;line-height:1.3;color:var(--muted)}
+.states svg{box-sizing:border-box;width:48px;height:48px;padding:13px;border-radius:50%;background:var(--surface2);color:var(--text)}
+.states [aria-pressed=true]{color:var(--text);font-weight:600}
+.states [aria-pressed=true] svg{background:var(--tint);color:var(--surface)}
+@media (max-width:359px){.states button,.states [aria-pressed=true]{font-size:12px;font-weight:400}}
+.group > :first-child,.options > :first-child{border-top:0}
+.label{display:block;margin:0 0 8px;padding-left:16px;font-size:14px;color:var(--muted)}
+/* Подпись раздела — вровень с карточками */
+#list > .label:not(.letter){padding-left:0}
+.gap{margin-top:24px}
+#info{flex:none;margin:0;padding:0 0 calc(20px + env(safe-area-inset-bottom));font-size:14px;color:var(--muted)}
+#day{margin-left:auto;color:var(--muted);font-size:15px}
+.icon{flex:none;width:44px;margin-right:-10px;display:flex;align-items:center;justify-content:center}
+.new-item .icon{margin-right:0;height:52px;justify-content:flex-end}
+#query{flex:1;min-width:0;height:44px;border:0;border-radius:12px;outline:0;padding:0 14px;background:var(--surface2);color:inherit;font:inherit;appearance:none;-webkit-appearance:none}
+#query::-webkit-search-cancel-button{display:none}
+mark{background:var(--mark);color:inherit;border-radius:3px}
+dialog{width:min(520px,calc(100% - 24px));margin:auto auto calc(12px + env(safe-area-inset-bottom));padding:18px 20px 8px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog.high{padding-bottom:20px;margin:calc(72px + env(safe-area-inset-top)) auto auto;max-height:calc(var(--tall,100dvh) - 92px - env(safe-area-inset-top));overflow-y:auto}
+.window-head{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:-8px;font-size:17px;font-weight:600}
+/* Выбор над плюсом: крестик стоит ровно на месте плюса */
+dialog.fan{width:max-content;margin:auto auto calc(80px + env(safe-area-inset-bottom));padding:0;border:0;border-radius:0;background:none;overflow:visible}
+dialog.fan[open]{display:flex;flex-direction:column;align-items:center;gap:10px}
+dialog.fan::backdrop{background:rgba(0,0,0,.55)}
+.fan .choice{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 24px 6px 7px;border:1px solid var(--line);border-radius:28px;background:var(--surface);font-weight:600;animation:rise .18s ease-out backwards}
+.fan .choice:first-of-type{animation-delay:.04s}
+.fan .choice:focus-visible{border-radius:28px}
+.fan .badge.tint{border-radius:50%}
+.fan .close{width:52px;height:52px;margin-top:6px;border:1.5px solid var(--text);border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.fan .close:focus-visible{border-radius:50%}
+.fan .close svg{transform:rotate(45deg);animation:turn .18s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes turn{from{transform:none}}
+@media (prefers-reduced-motion:reduce){.fan .choice,.fan .close svg{animation:none}}
+dialog .new-item{border:0;border-radius:12px;padding:0 14px;background:var(--surface2)}
+dialog p{margin:0 0 12px;overflow-wrap:anywhere}
+dialog p#ask-title{font-weight:600}
+dialog .author{flex:0 0 100%;display:flex;padding-left:42px}
+dialog .author input{height:46px;border-top:1px solid var(--line);font-size:16px}
+dialog .new-item + p + .signs{margin-top:14px}
+dialog p.empty{margin:12px 0 0;font-size:15px}
+dialog small{display:block;font-size:14px;color:var(--muted)}
+dialog .option{padding-left:0;padding-right:0}
+dialog .danger{color:var(--bad)}
+dialog .options{max-height:38vh;padding-right:6px}
+dialog.high .options{max-height:none;padding-right:0}
+dialog .new-item + p + .colors{margin-top:14px}
+dialog .label{margin:18px 0 0;padding:0}
+/* «Готово» видно всегда, даже если окно не помещается и прокручивается */
+.window-done{position:sticky;bottom:-20px;z-index:1;display:flex;justify-content:flex-end;margin:6px -20px -20px;padding:2px 20px 10px;background:var(--surface)}
+.window-done button{margin-right:-10px;padding:0 10px;font-weight:600}
+.window-done button:disabled{opacity:.35;cursor:default}
+#text textarea,#read p,.note span,.option span,h1,input{unicode-bidi:plaintext;text-align:start}
+::placeholder{color:var(--muted);opacity:1}
+#text{flex:1;display:flex;flex-direction:column;overflow-y:auto}
+#text textarea,#read{font:18px/1.6 var(--serif)}
+#text textarea{flex:none;display:block;width:100%;margin:0;border:0;outline:0;resize:none;overflow:hidden;padding:0;background:none;color:inherit}
+/* Арабский крупнее: иначе огласовки не прочесть */
+.ar{font-style:normal;font-size:1.5em;line-height:1.9}
+.note .ar{font-size:1.35em;line-height:1.75}
+/* Арабское слово внутри русской строки не раздвигает строки */
+.ar.word,.note .ar.word{font-size:1.25em;line-height:1}
+#text textarea.ar{font-size:27px;line-height:1.9}
+#text textarea:last-child{flex:1 0 auto;padding-bottom:20px}
+.divider{flex:none;display:flex;align-items:center;height:41px}
+.rule{flex:1;height:41px;padding:0;display:flex;align-items:center}
+.rule::before{content:'';flex:1;border-top:1px solid var(--line)}
+.divider.chosen .rule::before{border-color:var(--text)}
+.divider .icon{margin-right:0;height:41px;justify-content:flex-end}
+#done{font-weight:600}
+/* Словарь: слово крупно, янтарная черта, под ней значение */
+#word,#read h2{flex:none;width:100%;margin:0 0 10px;font:600 26px/1.3 var(--serif);overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}
+#word{height:44px;margin:-5px 0 0;border:0;border-radius:0;outline:0;padding:0;background:none;color:inherit;caret-color:var(--i-ochre)}
+.stroke,#read h2:has(+ p:not(#info))::after{content:'';flex:none;display:block;width:40px;height:3px;border-radius:2px;background:var(--i-ochre)}
+.stroke{margin:5px 0 16px}
+#read h2:has(+ p:not(#info))::after{margin:10px 0 16px}
+#word[hidden] + .stroke{display:none}
+#word::placeholder,#word:not([hidden]) ~ #text textarea::placeholder{color:color-mix(in srgb,var(--muted) 70%,var(--bg))}
+#twin{flex:none;margin:-4px 0 10px;font-size:15px;color:var(--muted)}
+.letter{padding-left:17px;color:var(--i-ochre);font-weight:600}
+.group + .letter{margin-top:18px}
+/* Низ записи: категория и книга — кнопки в тонкой рамке, черта ровно посередине */
+#about{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:2px}
+#kind,#book,#link{max-width:100%;display:flex;align-items:center;gap:7px;padding:0 13px 0 10px;border:1px solid var(--line);border-radius:22px;font-size:15px;background:var(--surface);color:var(--muted)}
+#kind{grid-column:1;justify-self:start}
+#book,#link{grid-column:3;justify-self:end}
+#line{grid-column:2;margin:0}
+#kind svg,#book svg,#link svg{flex:none;width:20px;height:20px}
+#kind.set,#book.set,#link.set{color:var(--text)}
+#kind.set svg,#book.set svg,#link.set svg{color:var(--tint)}
+#kind[aria-expanded=true],#book[aria-expanded=true],#link[aria-expanded=true]{border-color:var(--muted)}
+#kind:focus-visible,#book:focus-visible,#link:focus-visible{border-radius:22px}
+#kind,#line,#book,#link{grid-row:1}
+/* В дневнике на узком экране черта уходит влево, чтобы «Прикрепить» и названия помещались */
+@media (max-width:359px){#line:has(~ #link:not([hidden])){grid-column:1;justify-self:start;margin-left:-10px}#link{grid-column:2/4}}
+/* Список записей для мысли: поиск всегда сверху */
+#links input{position:sticky;top:0;z-index:1;display:block;box-sizing:border-box;width:100%;height:48px;border:0;border-bottom:1px solid var(--line);border-radius:0;outline:0;padding:0 16px;background:var(--surface);color:inherit;font:inherit}
+#links .option > span:not(.badge){display:block}
+#links .option > span > span,#links .option small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#links .option small{margin-top:1px;font-weight:400}
+#links .empty{margin:0;padding:14px 16px}
+#links .label{margin:0;padding:14px 16px 4px;border-top:1px solid var(--line)}
+#links .label + .option{border-top:0}
+/* Под мыслью — её запись, под записью — мысли о ней */
+#read #info{padding:14px 0 0;font:14px/1.45 var(--sans)}
+#linked{margin-top:22px;font:17px/1.45 var(--sans)}
+#linked .label{margin:0 0 8px;padding:0;font-size:14px}
+#linked .think{display:flex;align-items:center;gap:7px;padding:0 14px 0 11px;border:1px solid var(--line);border-radius:22px;font-size:15px;background:var(--surface)}
+#linked .think svg{width:20px;height:20px;color:var(--i-plum)}
+#linked .think:focus-visible{border-radius:22px;outline-offset:-2px}
+#linked .note + .think{margin-top:14px}
+.clip{display:inline-block;vertical-align:-3px;margin-left:8px;width:16px;height:16px}
+#read{flex:0 1 auto;outline:0;overflow-y:auto;padding-bottom:16px}
+#read p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#read hr{margin:20px 0;border:0;border-top:1px solid var(--line)}
+/* Вход в облако */
+.login input{display:block;width:100%;height:52px;border:0;border-radius:0;outline:0;padding:0 16px;background:none;color:inherit;font:inherit}
+.login input + input{border-top:1px solid var(--line)}
+.login .enter{display:block;width:100%;min-height:52px;margin-top:4px;border-radius:14px;background:var(--text);color:var(--bg);font-weight:600;text-align:center}
+.login .enter:disabled{opacity:.5}
+dialog .login .group{border:0;background:var(--surface2)}
+dialog .login .empty{margin:0 0 12px}
+dialog .who{color:var(--muted);overflow-wrap:anywhere}
+.error{color:var(--bad);margin:0 0 12px;font-size:15px}
+.shelves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.shelf{min-width:0;min-height:124px;border-radius:18px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.25;background:var(--surface2);background:color-mix(in srgb,var(--tint) 16%,var(--bg))}
+/* Полка слегка окрашена в свой цвет, яркая только иконка */
+.shelf:focus-visible{border-radius:18px}
+.shelf svg{flex:none;color:var(--tint);width:26px;height:26px;margin-bottom:10px}
+.shelf span{margin-top:auto;max-width:100%;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;unicode-bidi:plaintext}
+.shelf small{margin-top:3px;font-size:13px;color:var(--muted);color:color-mix(in srgb,var(--text) 72%,transparent)}
+.look{display:flex;align-items:center;gap:14px;margin:6px 0 16px}
+.look .shelf{flex:none;width:112px;min-height:96px;padding:11px;border-radius:14px;font-size:14px}
+.look .new-item{flex:1;min-width:0}
+.colors,.signs{display:grid;justify-items:center}
+.colors{grid-template-columns:repeat(8,minmax(0,1fr))}
+.signs{grid-template-columns:repeat(7,minmax(0,1fr));margin-top:6px}
+.colors button,.signs button{width:100%;display:flex;align-items:center;justify-content:center}
+.colors button::before{content:'';width:26px;height:26px;border-radius:50%;background:var(--cover)}
+.colors [aria-pressed=true]::before{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--text)}
+.signs button{color:var(--muted);font-size:15px;border-radius:10px}
+.signs [aria-pressed=true]{color:var(--text);background:var(--surface2);box-shadow:inset 0 0 0 1.5px var(--text)}
+</style>
+</head>
+<body>
+<main class="screen" id="home">
+  <header>
+    <button id="back" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M5 12l6 6M5 12l6-6"/></svg></button>
+    <div id="heading"><h1 id="title" tabindex="-1">Библиотека</h1><p id="by" hidden></p></div>
+    <input id="query" type="search" aria-label="Поиск" autocomplete="off" enterkeyhint="search" hidden>
+    <button id="find" class="icon" aria-label="Поиск"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20 20"/></svg></button>
+    <button id="theme" class="icon" hidden></button>
+    <button id="edit" class="icon" aria-label="Изменить" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.300 4.200a2.100 2.100 0 0 1 3 3L8.500 19zM14 6.500l3.500 3.500"/></svg></button>
+  </header>
+  <p class="error" role="alert" hidden>Не удаётся сохранить в файл. Не закрывай окно: пробую ещё.</p>
+  <div id="list"></div>
+  <button id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <nav aria-label="Разделы">
+    <button id="tab-library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.800V18c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500zM12 6.500v13.200"/></svg>Библиотека</button>
+    <button id="tab-records"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4z"/></svg>Записи</button>
+    <button id="tab-words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18L8 6l5 12M4.700 14h6.600M20.500 12v6M20.500 15a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>Словарь</button>
+    <button id="tab-diary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.300 4.200a2.100 2.100 0 0 1 3 3L8.500 19zM14 6.500l3.500 3.500"/></svg>Дневник</button>
+    <button id="tab-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Меню</button>
+  </nav>
+</main>
+<main class="screen" id="sheet" hidden>
+  <header><button id="leave" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M5 12l6 6M5 12l6-6"/></svg></button><button id="done">Готово</button><span id="day"></span><button id="write" class="icon" aria-label="Изменить запись" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.300 4.200a2.100 2.100 0 0 1 3 3L8.500 19zM14 6.500l3.500 3.500"/></svg></button><button id="discard" class="icon" aria-label="Удалить запись" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg></button></header>
+  <p class="error" role="alert" hidden>Не удаётся сохранить в файл. Не закрывай окно: пробую ещё.</p>
+  <input id="word" placeholder="Слово" aria-label="Слово" autocomplete="off" enterkeyhint="next" hidden>
+  <div class="stroke"></div>
+  <p id="twin" role="status" hidden>Такое слово уже есть в словаре</p>
+  <div id="text"></div>
+  <div id="read" tabindex="-1" hidden><p id="info"></p></div>
+  <div id="kinds" class="options" role="group" aria-label="Вид заметки" hidden></div>
+  <div id="books" class="options" role="group" aria-label="Книга" hidden></div>
+  <div id="links" class="options" role="group" aria-label="Книга или запись" hidden></div>
+  <footer id="about">
+    <button id="kind" aria-expanded="false" aria-controls="kinds">Заметка</button>
+    <button id="line" class="icon" aria-label="Разделить чертой" title="Разделить чертой"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><path d="M7 5h10M7 19h10" opacity=".45"/></svg></button>
+    <button id="book" aria-expanded="false" aria-controls="books">Книга</button>
+    <button id="link" aria-expanded="false" aria-controls="links">Прикрепить</button>
+  </footer>
+</main>
+<dialog id="ask" aria-labelledby="ask-title"></dialog>
+<script>
+const $ = id => document.getElementById(id);
+const PLAIN = 'Заметка';
+/* С этими категориями приложение начинается; дальше их можно менять и удалять, как свои.
+   id — название одной записи («Хадис»), пока категорию не переименовали */
+const KINDS = [
+  { id: 'Стих', title: 'Стихи' },
+  { id: 'Цитата', title: 'Цитаты' },
+  { id: 'Аят', title: 'Аяты' },
+  { id: 'Хадис', title: 'Хадисы' },
+  { id: 'Слово', title: 'Слова' }
+];
+
+/* Черта — отдельная строка из тире; при чтении она становится линией */
+const LINE = '—'.repeat(12);
+const LINES = /\n*^[ \t]*(?:—{3,}|-{3,})[ \t]*$\n*/gm;
+const hasText = item => (item.text.replace(LINES, '') + (item.word || '')).trim() !== '';
+/* Слово из словаря — запись, у которой есть поле word; text — его значение */
+const isWord = note => note.word !== undefined;
+
+let notes = [];
+let books = [];
+/* { id, title }; у своих категорий id — число */
+let kinds = [];
+/* { id, title, color, sign? }; у книги на полке — shelf: id полки */
+let shelves = [];
+let diary = [];
+let view = { type: 'library' };   // library | shelf (id нет — «Без полки») | book | records | all | kind | diary | menu | search
+let current = null;           // открытая запись; null — ещё не написана
+let reading = false;          // открытый лист — только для чтения
+let isNew = false;            // лист открыт кнопкой «+»
+let inDiary = false;          // открытый лист — из дневника
+let inWords = false;          // открытый лист — слово из словаря
+let draft = {};               // вид и книга открытого листа, у мысли — запись (note) или книга (book)
+let trail = [];               // откуда пришли на лист по карточке: мысль или запись
+
+/* Записи лежат в файле «Записи.json»; читает и пишет его server.rb.
+   seen — что в файле, насколько мы знаем: по нему видно, что изменили здесь, а что в другом окне.
+   В файл уходит только изменённое */
+const STORE = {
+  shelves: [() => shelves, list => { shelves = list; }],
+  books: [() => books, list => { books = list; }],
+  kinds: [() => kinds, list => { kinds = list; }],
+  notes: [() => notes, list => { notes = list; }],
+  diary: [() => diary, list => { diary = list; }]
+};
+const NEWEST_FIRST = ['books', 'notes', 'diary'];
+const seen = {};
+for (const key in STORE) seen[key] = new Map();
+let rev = null;               // какую версию файла мы видели
+let queue = Promise.resolve();   // обращения к файлу идут по одному
+let timer = null, waitingSince = 0, failed = false;
+const inTurn = work => (queue = queue.then(work, work));
+const otherWindows = 'BroadcastChannel' in window ? new BroadcastChannel('knigi') : null;
+
+/* На Маке записи лежат в файле, на телефоне и айпаде — в хранилище самого устройства.
+   Правила одни и те же: отдаём всё или только изменения */
+const HERE_FILE = ['127.0.0.1', 'localhost'].includes(location.hostname);
+let opened = null;
+function database() {
+  return opened = opened || new Promise((yes, no) => {
+    const ask = indexedDB.open('knigi', 1);
+    ask.onupgradeneeded = () => ask.result.createObjectStore('keep');
+    ask.onsuccess = () => { ask.result.onclose = ask.result.onversionchange = () => { ask.result.close(); opened = null; }; yes(ask.result); };
+    ask.onerror = () => { opened = null; no(ask.error); };
+  });
+}
+/* work получает, что лежит под этим именем, и возвращает новое; undefined — ничего не менять */
+async function shelfWork(name, work) {
+  const base = await database();
+  return new Promise((yes, no) => {
+    const deal = base.transaction('keep', 'readwrite'), store = deal.objectStore('keep'), ask = store.get(name);
+    let result;
+    ask.onsuccess = () => {
+      result = ask.result;
+      const next = work(result);
+      if (next === null) store.delete(name); else if (next !== undefined) store.put(next, name);
+    };
+    deal.oncomplete = () => yes(result);
+    deal.onabort = deal.onerror = () => no(deal.error || new Error('storage'));
+  });
+}
+const shelf = (name, value) => shelfWork(name, () => value);
+async function talkHere(url, options) {
+  if (!options) {
+    const kept = await shelf('data'), known = new URL(url, location.href).searchParams.get('rev');
+    return kept ? { rev: kept.rev, data: kept.rev === known ? null : kept.data } : { rev: 'new', data: null };
+  }
+  const { changes } = JSON.parse(options.body);
+  const now = Date.now() + '-' + Math.random();
+  const was = await shelfWork('data', kept => {
+    const data = { ...(kept && kept.data || Object.fromEntries(Object.keys(STORE).map(k => [k, []]))) };
+    for (const key in changes) {
+      const items = new Map(data[key].map(x => [x.id, x]));
+      for (const x of changes[key].set) items.set(x.id, x);
+      for (const id of changes[key].del) items.delete(id);
+      data[key] = [...items.values()];
+      if (NEWEST_FIRST.includes(key)) data[key].sort((a, b) => b.id - a.id);
+    }
+    return { rev: now, data };
+  });
+  return { rev: now, before: was ? was.rev : 'new' };
+}
+async function talk(url, options) {
+  if (!HERE_FILE) return talkHere(url, options);
+  const answer = await fetch(url, options);
+  const body = await answer.json().catch(() => ({}));
+  if (!answer.ok) throw new Error(body.error || '');
+  return body;
+}
+function unsaved() {
+  const changes = {};
+  for (const key in STORE) {
+    const list = STORE[key][0]();
+    const ids = new Set(list.map(x => x.id));
+    const set = list.filter(x => seen[key].get(x.id) !== JSON.stringify(x));
+    const del = [...seen[key].keys()].filter(id => !ids.has(id));
+    if (set.length || del.length) changes[key] = { set, del };
+  }
+  return Object.keys(changes).length ? changes : null;
+}
+const packed = changes => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ changes }) });
+function setFailed(on) {
+  failed = on;
+  for (const p of document.querySelectorAll('.error')) p.hidden = !on;
+}
+/* Пока пишут, ждём короткой паузы, но не дольше трёх секунд */
+function save(typing) {
+  clearTimeout(timer);
+  waitingSince = waitingSince || Date.now();
+  timer = setTimeout(() => inTurn(push), typing ? Math.max(0, Math.min(500, waitingSince + 3000 - Date.now())) : 0);
+}
+async function push() {
+  clearTimeout(timer);
+  waitingSince = 0;
+  const changes = unsaved();
+  if (!changes) return setFailed(false);
+  const request = packed(changes);
+  const sent = JSON.parse(request.body).changes;
+  try {
+    const answer = await talk('/data', request);
+    for (const key in sent) {
+      for (const x of sent[key].set) seen[key].set(x.id, JSON.stringify(x));
+      for (const id of sent[key].del) seen[key].delete(id);
+    }
+    const others = rev !== answer.before;
+    rev = answer.rev;
+    setFailed(false);
+    if (!syncing) syncSoon();
+    if (otherWindows) otherWindows.postMessage('saved');
+    if (others) { rev = null; await pull(); }
+  } catch (e) {
+    setFailed(true);
+    timer = setTimeout(() => inTurn(push), 3000);
+  }
+}
+/* Берём из файла то, что изменили в другом окне; несохранённое здесь остаётся */
+async function pull() {
+  let answer;
+  try { answer = await talk('/data' + (rev ? '?rev=' + rev : '')); } catch (e) { return; }
+  if (!answer.data) return;
+  rev = answer.rev;
+  let news = false;
+  for (const key in STORE) {
+    const [get, set] = STORE[key];
+    const theirs = new Map(answer.data[key].map(x => [x.id, x]));
+    const untouched = x => seen[key].get(x.id) === JSON.stringify(x);
+    const list = get().filter(x => theirs.has(x.id) || !untouched(x));
+    if (list.length !== get().length) news = true;
+    const mine = new Set(get().map(x => x.id));
+    for (const x of list) {
+      const other = theirs.get(x.id);
+      if (!other || !untouched(x) || JSON.stringify(other) === JSON.stringify(x)) continue;
+      for (const field of Object.keys(x)) delete x[field];
+      Object.assign(x, other);
+      news = true;
+    }
+    for (const x of theirs.values()) if (!mine.has(x.id) && !seen[key].has(x.id)) { list.push({ ...x }); news = true; }
+    if (NEWEST_FIRST.includes(key)) list.sort((a, b) => b.id - a.id);
+    set(list);
+    seen[key] = new Map([...theirs].map(([id, x]) => [id, JSON.stringify(x)]));
+  }
+  if (news) redraw();
+}
+/* Показываем новое из другого окна, если здесь сейчас ничего не пишут */
+function redraw() {
+  if ($('ask').open) return;
+  if (!$('sheet').hidden) {
+    if (!reading) return;
+    if ((inDiary ? diary : notes).includes(current)) return (inDiary ? openDiary : openNote)(current);
+  }
+  const input = $('list').querySelector('.new-item input');
+  if (!input || (!input.value && document.activeElement !== input)) render();
+}
+const refresh = () => { if (rev) inTurn(pull); };
+if (otherWindows) otherWindows.onmessage = refresh;
+addEventListener('focus', refresh);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) inTurn(push); else refresh();
+});
+/* Окно закрывают: отправляем последнее, не дожидаясь паузы */
+addEventListener('pagehide', () => {
+  const changes = rev && unsaved();
+  if (!changes) return;
+  const request = packed(changes);
+  (HERE_FILE ? fetch('/data', { ...request, keepalive: request.body.length < 20000 }) : talk('/data', request)).catch(() => {});
+});
+addEventListener('beforeunload', e => { if (failed) e.preventDefault(); });
+async function start() {
+  let answer;
+  try { answer = await talk('/data'); } catch (e) {
+    $('add').hidden = $('find').hidden = true;
+    document.querySelector('nav').hidden = true;
+    $('list').replaceChildren(
+      make('p', 'empty', e.message && !/fetch|load/i.test(e.message) ? e.message : 'Не удаётся открыть записи: приложение не запущено.'),
+      option('Попробовать ещё раз', null, () => location.reload()));
+    return;
+  }
+  rev = answer.rev;
+  if (answer.data) {
+    for (const key in STORE) {
+      seen[key] = new Map(answer.data[key].map(x => [x.id, JSON.stringify(x)]));
+      STORE[key][1](answer.data[key]);
+    }
+  } else if (HERE_FILE || !CLOUD.url) kinds = firstKinds();
+  notes = notes.filter(hasText);
+  diary = diary.filter(hasText);
+  if (!answer.data && !HERE_FILE && CLOUD.url && !login) return welcome();
+  render();
+  sync();
+  if (!HERE_FILE && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+const firstKinds = () => KINDS.filter(k => k.id !== 'Слово').map(k => ({ ...k }));   // для слов есть словарь
+/* Новое устройство: сначала вход, записи придут из облака */
+function welcome() {
+  $('add').hidden = $('find').hidden = document.querySelector('nav').hidden = true;
+  $('title').textContent = 'IlmAbdu';
+  $('list').replaceChildren(make('p', 'empty', 'Войди, и твои записи появятся на этом устройстве'), loginForm(() => {
+    document.querySelector('nav').hidden = false;
+    show({ type: 'library' });
+    sync();
+  }));
+}
+function make(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+function option(text, pressed, onclick) {
+  const b = make('button', 'option');
+  b.append(make('span', '', text));
+  if (pressed !== null) b.setAttribute('aria-pressed', pressed);
+  b.onclick = onclick;
+  return b;
+}
+function checkButton(label) {
+  const b = make('button', 'icon');
+  b.setAttribute('aria-label', label);
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5L19.5 7"/></svg>';
+  return b;
+}
+function toggle(button, panel, open) {
+  $(panel).hidden = !open;
+  $(button).setAttribute('aria-expanded', open);
+}
+/* Год виден у каждой даты */
+function dateText(ms, weekday) {
+  const d = new Date(ms);
+  const options = { day: 'numeric', month: 'long', year: 'numeric' };
+  if (weekday) options.weekday = 'long';
+  return d.toLocaleDateString('ru-RU', options).replace(/\s*г\.$/, '').replace(/ /g, '\u00a0');   // дата не рвётся между строками
+}
+
+/* Книги и категории */
+const tidy = title => title.trim().replace(/\s+/g, ' ');
+const lower = text => String(text).toLocaleLowerCase('ru');
+const bookTitle = id => (books.find(b => b.id === id) || {}).title;
+const kindTitle = id => (kinds.find(k => k.id === id) || {}).title;
+const kindName = id => KINDS.some(k => k.id === id && k.title === kindTitle(id)) ? id : kindTitle(id);
+/* Полки: цвет и знак из готового набора */
+const COLORS = { wine: 'Терракотовый', moss: 'Зелёный', blue: 'Синий', brown: 'Малиновый', plum: 'Фиолетовый', ochre: 'Янтарный', teal: 'Бирюзовый', ash: 'Графитовый',
+  red: 'Красный', coffee: 'Коричневый', olive: 'Оливковый', lime: 'Салатовый', mint: 'Мятный', sky: 'Голубой', lilac: 'Сиреневый', steel: 'Стальной' };   // ключи — от прежних цветов, они уже в файле
+const SIGNS = {
+  column: ['Колонна', 'M5 4h14M6 7h12M8 7v10M12 7v10M16 7v10M6 17h12M4 20h16'],
+  feather: ['Перо', 'M4 20l10-10M20 4c-6-1-12 3-13 9v4h4c6-1 10-7 9-13zM9 15h5M12 12h5.5'],
+  cap: ['Шапочка выпускника', 'M12 5L2.5 9.500 12 14l9.500-4.500zM6.500 11.500V16c0 1.500 2.500 3 5.500 3s5.500-1.500 5.500-3v-4.500M21.500 9.500V15'],
+  moon: ['Полумесяц', 'M19.500 14.500A8 8 0 1 1 9.500 4.500a6.500 6.500 0 0 0 10 10z'],
+  star: ['Звезда', 'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z'],
+  book: ['Открытая книга', 'M12 6.500C10 5 7 4.500 3.500 4.800V18c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500zM12 6.500v13.200'],
+  globe: ['Глобус', 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM3.500 12h17M12 3.500c-5 5-5 12 0 17M12 3.500c5 5 5 12 0 17'],
+  leaf: ['Лист', 'M5 19C4 10 9 4.500 19.500 4.500 20 15 14 20 5 19zM5 19l8-8'],
+  heart: ['Сердце', 'M12 20C6 16 3.500 12.500 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 3.500-2.500 7-8.500 11z'],
+  lamp: ['Лампа', 'M9 17a6.500 6.500 0 1 1 6 0v1.500H9zM10 21h4'],
+  scales: ['Весы', 'M12 4v16M8 20h8M5 7h14M5 7l-2.500 6.500h5zM19 7l-2.500 6.500h5zM2.500 13.500a2.500 2.500 0 0 0 5 0M16.500 13.500a2.500 2.500 0 0 0 5 0'],
+  quote: ['Кавычки', 'M10 13.500H6A1.500 1.500 0 0 1 4.500 12V8.500A1.500 1.500 0 0 1 6 7h2.500A1.500 1.500 0 0 1 10 8.500zM10 13.500c0 2.300-1.200 3.600-3.500 4M19.500 13.500h-4A1.500 1.500 0 0 1 14 12V8.500A1.500 1.500 0 0 1 15.500 7H18a1.500 1.500 0 0 1 1.500 1.500zM19.500 13.500c0 2.300-1.200 3.600-3.500 4'],
+  letters: ['Буквы', 'M3 18L8 6l5 12M4.700 14h6.600M20.500 12v6M20.500 15a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'],
+  mosque: ['Мечеть', 'M2.500 20.500h19M4 20.500V14h10.500v6.500M5 14c0-3.700 3.300-4 4.250-7 .950 3 4.250 3.300 4.250 7M9.250 7V4.500M17.500 20.500V7.500l1.500-3 1.500 3v13'],
+  scroll: ['Свиток', 'M6 16V6.500A2.500 2.500 0 0 0 3.500 4H16a2.500 2.500 0 0 1 2.500 2.500V16M9.500 16h11v1.500A2.500 2.500 0 0 1 18 20H8.500A2.500 2.500 0 0 1 6 17.500V16M9.500 8.500h5.500M9.500 12h5.500'],
+  pen: ['Карандаш', 'M4 20l1-4.500L16.300 4.200a2.100 2.100 0 0 1 3 3L8.500 19zM14 6.500l3.500 3.500'],
+  article: ['Статья', 'M5 4h14v16H5zM8.500 8.500h7M8.500 12h7M8.500 15.500h4'],
+  chat: ['Разговор', 'M6 4.500h12A2.500 2.500 0 0 1 20.500 7v6.500A2.500 2.500 0 0 1 18 16h-6l-4.500 4v-4H6a2.500 2.500 0 0 1-2.500-2.500V7A2.500 2.500 0 0 1 6 4.500z'],
+  question: ['Вопрос', 'M20.500 12a8.500 8.500 0 1 1-17 0 8.500 8.500 0 0 1 17 0zM9.500 9.700a2.500 2.500 0 1 1 3.600 2.200c-.8.400-1.100.9-1.100 1.800M12 16.500v.010'],
+  person: ['Человек', 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4.500 20c.5-3.700 3.500-5.500 7.500-5.500s7 1.800 7.500 5.500'],
+  home: ['Дом', 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6'],
+  key: ['Ключ', 'M12 15.500a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM11 12.500L19.500 4M15.500 8l3 3'],
+  shield: ['Щит', 'M12 3.500l7 2.500v5.500c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z'],
+  crown: ['Корона', 'M5 18.500h14M5 15.500L3.500 7l5 3.500L12 5l3.500 5.500 5-3.500L19 15.500z'],
+  compass: ['Компас', 'M20.500 12a8.500 8.500 0 1 1-17 0 8.500 8.500 0 0 1 17 0zM15.700 8.300l-2.200 5.200-5.200 2.200 2.200-5.200z'],
+  clock: ['Часы', 'M20.500 12a8.500 8.500 0 1 1-17 0 8.500 8.500 0 0 1 17 0zM12 7v5l3.500 2'],
+  hourglass: ['Песочные часы', 'M6 3.500h12M6 20.500h12M7.500 3.500c0 5 4.500 5 4.500 8.500s-4.500 3.500-4.500 8.500M16.500 3.500c0 5-4.500 5-4.500 8.500s4.500 3.500 4.500 8.500'],
+  sun: ['Солнце', 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 2.500v2M12 19.500v2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M2.500 12h2M19.500 12h2M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400'],
+  flame: ['Огонь', 'M12 21a6.500 6.500 0 0 1-6.500-6.500c0-2.500 1.500-4 2.500-5.500.5 1.500 1.200 2.200 2 2.500C10 8 11 5 13.500 3c0 4 5 6 5 11.500A6.500 6.500 0 0 1 12 21z'],
+  mountain: ['Горы', 'M2.500 19L9 7l4 7.200 2.500-3.700 6 8.500z'],
+  tree: ['Дерево', 'M12 21v-5M12 3l5 6.500h-2.500L18.500 16h-13l4-6.500H7z'],
+  flower: ['Цветок', 'M7 4l2.500 2.500L12 3.500l2.500 3L17 4v5a5 5 0 0 1-10 0zM12 14v7M12 20.500c-3 0-5-1.500-5-4M12 20.500c3 0 5-1.500 5-4'],
+  music: ['Музыка', 'M9 17.500v-12l10-2v12M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z'],
+  flag: ['Флаг', 'M5.500 21V4M5.500 4.500h13l-3 4.200 3 4.300h-13']
+};
+const icon = path => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
+/* У категории знак есть всегда: свой, начальный или закладка */
+const MARK = 'M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4z';
+const BOOKS = 'M4 4h4v16H4zM8 4h4v16H8zM13.4 8.2l3.7-1 3.4 11.8-3.7 1zM4 8h4M8 16h4M14.5 12l3.7-1';
+const FOLDER = 'M3.500 7a2 2 0 0 1 2-2h4l2.500 2.500h6.500a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z';
+const KIND_SIGNS = { 'Стих': 'feather', 'Цитата': 'quote', 'Аят': 'book', 'Хадис': 'moon', 'Слово': 'letters' };
+const kindSign = kind => kind.sign || KIND_SIGNS[kind.id] || 'mark';
+const KIND_COLORS = { 'Стих': 'plum', 'Цитата': 'wine', 'Аят': 'moss', 'Хадис': 'teal', 'Слово': 'ochre' };
+const kindColor = kind => kind.color || KIND_COLORS[kind.id] || 'blue';
+const signIcon = sign => icon(SIGNS[sign] ? SIGNS[sign][1] : MARK);
+const tint = color => 'var(--i-' + (COLORS[color] ? color : 'ash') + ')';
+const shelfTitle = id => (shelves.find(s => s.id === id) || {}).title;
+const shelfOf = book => shelves.some(s => s.id === book.shelf) ? book.shelf : undefined;
+/* Пока своего не выбрали: иконка — книга, цвет — как у полки */
+const bookSign = book => book.sign || 'book';
+const bookColor = book => book.color || (shelves.find(s => s.id === book.shelf) || {}).color || 'ash';
+const onShelf = id => books.filter(b => shelfOf(b) === id);
+/* Где стоит книга: на полке, среди всех книг или, пока полок нет, просто в библиотеке */
+function placeOf(id) {
+  const book = books.find(b => b.id === id);
+  const shelf = book && shelfOf(book);
+  return shelf ? { type: 'shelf', id: shelf } : { type: book && shelves.length ? 'books' : 'library' };
+}
+const ITEMS = {
+  shelf: {
+    all: () => shelves, keep: test => { shelves = shelves.filter(test); },
+    heading: 'Полка', exists: 'Такая полка уже есть'
+  },
+  book: {
+    all: () => books, label: 'Название новой книги', placeholder: 'Новая книга…',
+    add: item => books.unshift(item), keep: test => { books = books.filter(test); },
+    heading: 'Книга', exists: 'Такая книга уже есть',
+    only: 'Только книгу', both: 'Книгу и записи', left: 'Записи останутся, но уже без книги'
+  },
+  kind: {
+    all: () => kinds, label: 'Название новой категории', placeholder: 'Новая категория…',
+    add: item => kinds.push(Object.assign(item, { color: Object.keys(COLORS).find(c => !kinds.some(k => kindColor(k) === c)) || 'blue' })), keep: test => { kinds = kinds.filter(test); },
+    heading: 'Категория', exists: 'Такая категория уже есть',
+    only: 'Только категорию', both: 'Категорию и записи', left: 'Записи останутся обычными заметками'
+  }
+};
+/* «Отцы и дети» с кавычками и без — одна и та же книга */
+const bare = title => lower(title).replace(/["'«»„“”‘’]/g, '').trim() || lower(title);
+const findSame = (of, title) =>
+  ITEMS[of].all().find(x => bare(x.title) === bare(title) || (of === 'kind' && lower(kindName(x.id)) === lower(title)));
+/* Та же книга — если совпало название, а автор тот же или у одной из них не указан */
+const sameBook = (title, author, except) => books.find(b => b !== except && bare(b.title) === bare(title) &&
+  (!author || !b.author || lower(b.author) === lower(author)));
+const countIn = (of, id) => of === 'shelf' ? onShelf(id).length : notes.filter(n => n[of] === id).length;
+
+function addItem(of, title) {
+  title = tidy(title);
+  if (!title) return null;
+  const same = findSame(of, title);
+  if (same) return same;
+  const item = { id: Date.now(), title };
+  if (of === 'book' && view.type === 'shelf' && view.id) item.shelf = view.id;
+  ITEMS[of].add(item);
+  save();
+  return item;
+}
+function removeItem(of, id, withNotes) {
+  const parent = parentOf(view);
+  ITEMS[of].keep(x => x.id !== id);
+  if (of === 'shelf') books = books.map(b => b.shelf === id ? { ...b, shelf: undefined } : b);
+  else notes = withNotes
+    ? notes.filter(n => n[of] !== id)
+    : notes.map(n => n[of] === id ? { ...n, [of]: undefined } : n);
+  save();
+  show(parent);
+}
+/* strict — в списках: о повторе сказать. На листе повтор просто выбирает то, что уже есть */
+function newItemForm(of, onadd, strict) {
+  const form = make('form', 'new-item');
+  const input = make('input');
+  input.placeholder = ITEMS[of].placeholder;
+  input.setAttribute('aria-label', ITEMS[of].label);
+  input.autocomplete = 'off';
+  input.enterKeyHint = 'done';
+  const button = checkButton('Добавить');
+  button.hidden = true;
+  const message = make('p', 'empty');
+  message.setAttribute('role', 'alert');
+  message.hidden = true;
+  input.oninput = () => {
+    button.hidden = !input.value.trim();
+    message.hidden = true;
+  };
+  form.onsubmit = e => {
+    e.preventDefault();
+    const same = strict && findSame(of, tidy(input.value));
+    if (same) {
+      const place = of === 'book' && shelfTitle(same.shelf);
+      message.textContent = ITEMS[of].exists + (place ? ' на полке «' + place + '»' : '');
+      message.hidden = false;
+      return;
+    }
+    const item = addItem(of, input.value);
+    if (item) onadd(item);
+  };
+  form.append(input, button, message);
+  return form;
+}
+
+/* Главный экран */
+const TABS = ['library', 'records', 'words', 'diary', 'menu'];
+const parentOf = v =>
+  v.type === 'search' ? v.from :
+  v.type === 'book' ? v.from || placeOf(v.id) :
+  ['shelf', 'books'].includes(v.type) ? { type: 'library' } :
+  v.type === 'read' ? { type: 'menu' } :
+  ['all', 'kind'].includes(v.type) ? { type: 'records' } : null;
+const NAMED = ['book', 'kind', 'shelf'];
+const isGone = v => v.type === 'books' ? !shelves.length || !books.length
+  : v.type === 'read' ? !booksIn(v.key).length
+  : NAMED.includes(v.type) && !ITEMS[v.type].all().some(x => x.id === v.id);
+/* day — мысль, с карточки которой ушли в книгу: «Назад» возвращает к ней */
+function show({ day, ...next }) {
+  view = next;
+  render();
+  $('list').scrollTop = 0;
+  $(view.type === 'search' ? 'query' : 'title').focus();
+  const thought = day && diary.find(d => d.id === day);
+  if (thought) openDiary(thought);
+}
+function render() {
+  if (isGone(view)) view = parentOf(view);
+  const searching = view.type === 'search';
+  const at = searching ? view.from : view;
+  const tab = ['words', 'diary', 'menu'].includes(at.type) ? at.type : at.type === 'read' ? 'menu' :
+    ['library', 'shelf', 'books', 'book'].includes(at.type) ? 'library' : 'records';
+  $('heading').hidden = searching;
+  $('query').hidden = !searching;
+  $('find').hidden = !['library', 'books', 'records', 'all', 'words', 'diary'].includes(view.type);
+  $('title').textContent =
+    view.type === 'book' ? bookTitle(view.id) :
+    view.type === 'shelf' ? shelfTitle(view.id) :
+    view.type === 'kind' ? kindTitle(view.id) :
+    view.type === 'read' ? periodName(view.key) :
+    { library: 'Библиотека', books: 'Все книги', records: 'Записи', all: 'Все записи', words: 'Словарь', diary: 'Дневник', menu: 'Меню' }[view.type];
+  $('title').classList.toggle('long', !!parentOf(view));
+  const by = view.type === 'book' ? books.find(b => b.id === view.id).author : view.type === 'read' && aboutPeriod(view.key);
+  $('by').hidden = !by;
+  $('by').textContent = by || '';
+  $('back').hidden = !parentOf(view);
+  $('edit').hidden = !NAMED.includes(view.type) || !view.id;
+  $('theme').hidden = view.type !== 'menu';
+  $('add').hidden = ['menu', 'read', 'search'].includes(view.type);
+  $('add').setAttribute('aria-label', { library: 'Добавить книгу или полку', shelf: 'Новая книга', books: 'Новая книга', words: 'Новое слово', diary: 'Новая мысль' }[view.type] || 'Новая запись');
+  for (const name of TABS) {
+    if (name === tab) $('tab-' + name).setAttribute('aria-current', 'page');
+    else $('tab-' + name).removeAttribute('aria-current');
+  }
+  ({ library: renderLibrary, shelf: renderShelf, books: renderBooks, records: renderRecords, words: renderWords, diary: renderDiary, menu: renderMenu, read: renderRead, search: renderSearch }[view.type] || renderNotes)();
+  $('sheet').hidden = true;
+  $('home').hidden = false;
+  trail = [];
+}
+function countedRow(text, count, onclick) {
+  const row = option(text, null, onclick);
+  if (count) row.append(make('small', '', count));
+  return row;
+}
+function badge(svg, color) {
+  const box = make('span', color ? 'badge tint' : 'badge');
+  if (color) box.style.setProperty('--tint', tint(color));
+  box.innerHTML = svg;
+  return box;
+}
+/* Строка с цветной иконкой: название, под ним пояснение */
+function pictureRow(svg, color, title, about, onclick) {
+  const row = option(title, null, onclick);
+  const text = make('span', 'title');
+  text.append(row.firstChild, make('small', '', about));
+  row.append(badge(svg, color), text);
+  return row;
+}
+/* Чтение книги: всё необязательно. status — состояние, page — где остановился, pages — сколько всего */
+const STATES = { want: 'В планах', reading: 'Читаю', done: 'Прочитана', paused: 'Отложена' };
+const percentOf = book => ['reading', 'paused'].includes(book.status) && book.page && book.pages
+  ? Math.max(1, Math.floor(book.page / book.pages * 100)) : 0;
+const STATE_SIGNS = { want: MARK, reading: SIGNS.book[1], done: 'M5 12.5l5 5L19.5 7', paused: 'M9 6v12M15 6v12' };
+const pagesText = book =>
+  book.status !== 'done' && book.page ? (book.pages ? 'Страница ' + book.page + ' из ' + book.pages : 'Страница ' + book.page) :
+  book.pages ? 'Всего страниц: ' + book.pages : '';
+function bar(book) {
+  const line = make('span', 'bar'), done = make('i');
+  line.style.setProperty('--tint', tint(bookColor(book)));
+  done.style.width = percentOf(book) + '%';
+  line.append(done);
+  return line;
+}
+function bookRow(book, now) {
+  const count = countIn('book', book.id), percent = percentOf(book);
+  const state = now
+    ? [pagesText(book), percent && percent + '%']
+    : [(count || !STATES[book.status]) && notesText(count), book.status === 'reading' && percent ? '' : STATES[book.status], percent && percent + '%'];
+  const row = pictureRow(signIcon(bookSign(book)), bookColor(book), book.title,
+    state.filter(Boolean).join(' · ') || notesText(count),
+    /* Из «Читаю» и «Все книги» стрелка назад ведёт обратно туда */
+    () => show({ type: 'book', id: book.id, from: ['library', 'books'].includes(view.type) ? view : undefined }));
+  if (book.author) row.querySelector('.title').firstChild.after(make('small', '', book.author));
+  if (percent) row.querySelector('.title').append(bar(book));
+  return row;
+}
+/* Строка вверху книги: состояние и страница; по нажатию — окно */
+function readingRow(book) {
+  const percent = percentOf(book), state = STATES[book.status], where = pagesText(book);
+  const row = option([state, state ? where.toLowerCase() : where].filter(Boolean).join(' · ') || 'Отметить чтение', null, () => askReading(book));
+  row.classList.add('reading');
+  if (percent) row.append(make('span', 'percent', percent + '%'), bar(book));
+  return row;
+}
+/* Чем начинается запись: первая строка со словами. Если есть перевод, то он, а не арабский */
+function opening(text) {
+  const lines = text.split('\n').map(tidy).filter(line => /[\p{L}\p{N}]/u.test(line));
+  return (lines.find(line => !onlyArabic(line)) || lines[0] || text.trim()).slice(0, 160);
+}
+function kindRow(kind) {
+  const last = notes.find(n => n.kind === kind.id);
+  const row = pictureRow(signIcon(kindSign(kind)), kindColor(kind), kind.title, last ? opening(last.text) : 'Пока пусто',
+    () => show({ type: 'kind', id: kind.id }));
+  row.querySelector('small').dir = 'auto';
+  if (last) row.append(make('small', '', countIn('kind', kind.id)));
+  return row;
+}
+const plural = new Intl.PluralRules('ru');
+const booksText = n => n ? n + ' ' + { one: 'книга', few: 'книги', many: 'книг' }[plural.select(n)] : 'Нет книг';
+const notesText = n => n ? n + ' ' + { one: 'запись', few: 'записи', many: 'записей' }[plural.select(n)] : 'Нет записей';
+function group(...rows) {
+  const box = make('div', 'group');
+  box.append(...rows);
+  return box;
+}
+function shelfTile(tag, shelf, count) {
+  const tile = make(tag, 'shelf');
+  tile.style.setProperty('--tint', tint(shelf.color));
+  if (SIGNS[shelf.sign]) tile.innerHTML = signIcon(shelf.sign);
+  tile.append(make('span', '', shelf.title));
+  if (count !== undefined) tile.append(make('small', '', booksText(count)));
+  return tile;
+}
+function renderShelf() {
+  const here = onShelf(view.id);
+  $('list').replaceChildren(here.length ? group(...here.map(b => bookRow(b))) : make('p', 'empty', 'Нажми +'));
+}
+/* Сначала книги без полки, чтобы не терялись; дальше по алфавиту, кавычки в начале не считаются */
+const byTitle = (a, b) => {
+  const name = x => x.title.replace(/^[^\p{L}\p{N}]+/u, '');
+  return name(a).localeCompare(name(b), 'ru');
+};
+function renderBooks() {
+  const rows = list => group(...[...list].sort(byTitle).map(b => bookRow(b)));
+  const loose = onShelf(undefined), rest = books.filter(b => shelfOf(b));
+  $('list').replaceChildren(...(loose.length && rest.length
+    ? [make('p', 'label', 'Без полки'), rows(loose), make('p', 'label gap', 'На полках'), rows(rest)]
+    : [rows(books)]));
+}
+const readingNow = () => books.filter(b => b.status === 'reading').sort((a, b) => (b.readAt || 0) - (a.readAt || 0));
+function renderLibrary() {
+  if (shelves.length) {
+    const grid = make('div', 'shelves');
+    for (const s of shelves) {
+      const tile = shelfTile('button', s, countIn('shelf', s.id));
+      tile.onclick = () => show({ type: 'shelf', id: s.id });
+      grid.append(tile);
+    }
+    const all = countedRow('Все книги', books.length, () => show({ type: 'books' }));
+    all.prepend(badge(icon(BOOKS)));
+    const every = group(all);
+    every.classList.add('every');
+    if (!books.length) every.hidden = true;
+    /* Что читаю сейчас: сверху то, что открывали последним */
+    const now = readingNow();
+    return $('list').replaceChildren(...(now.length
+      ? [make('p', 'label', 'Читаю'), group(...now.map(b => bookRow(b, true))), make('p', 'label gap', 'Полки')] : []), grid, every);
+  }
+  $('list').replaceChildren(books.length ? group(...books.map(b => bookRow(b))) : make('p', 'empty', 'Нажми +'));
+}
+function plusForm(of, onadd, strict) {
+  const form = newItemForm(of, onadd, strict);
+  const plus = badge(icon('M12 5v14M5 12h14'));
+  plus.onclick = () => form.querySelector('input').focus();
+  form.prepend(plus);
+  return form;
+}
+function renderRecords() {
+  const all = countedRow('Все записи', notes.filter(n => !isWord(n)).length, () => show({ type: 'all' }));
+  all.prepend(badge(icon('M12 4l8.500 4.500L12 13 3.500 8.500zM3.500 12.500L12 17l8.500-4.500M3.500 16.500L12 21l8.500-4.500'), 'ash'));
+  const form = plusForm('kind', render, true);
+  const list = group(...kinds.map(kindRow), form);
+  list.classList.add('records');
+  $('list').replaceChildren(group(all), list);
+}
+function askAdd() {
+  const title = make('span', '', 'Добавить');
+  title.id = 'ask-title';
+  title.hidden = true;
+  const choice = (name, svg, color, of) => {
+    const b = make('button', 'choice');
+    b.append(badge(svg, color), name);
+    b.onclick = () => { $('ask').close(); askRename({ type: of }); };
+    return b;
+  };
+  const close = make('button', 'close');
+  close.setAttribute('aria-label', 'Закрыть');
+  close.innerHTML = icon('M12 5v14M5 12h14');
+  close.onclick = () => $('ask').close();
+  openWindow('fan', title, choice('Книга', signIcon('book'), 'wine', 'book'), choice('Полка', icon(FOLDER), 'blue', 'shelf'), close);
+}
+function pick(name, className, choices, chosen, onpick) {
+  const group = make('div', className);
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', name);
+  for (const [value, label, fill] of choices) {
+    const b = make('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.setAttribute('aria-pressed', value === chosen);
+    fill(b);
+    b.onclick = () => {
+      for (const other of group.children) other.setAttribute('aria-pressed', other === b);
+      onpick(value);
+    };
+    group.append(b);
+  }
+  return group;
+}
+/* Название книги или категории меняется в маленьком окне; оно вверху, чтобы его не закрывала клавиатура */
+function askRename({ type: of, id }) {
+  const words = ITEMS[of];
+  const found = words.all().find(x => x.id === id);
+  /* Новая полка: цвет — первый, которого ещё нет */
+  const names = Object.keys(COLORS);
+  const isBook = of === 'book';
+  /* Правим копию: пока не нажали «Готово», сама книга, полка или категория не меняется */
+  const changes = {};
+  const item = found ? { ...found } : (isBook ? { title: '', shelf: view.type === 'shelf' ? view.id : undefined } : null) || { title: '', color: names.find(c => !shelves.some(s => s.color === c)) || names[shelves.length % names.length] };
+  const head = make('div', 'window-head', found ? words.heading : isBook ? 'Новая книга' : 'Новая полка');
+  head.id = 'ask-title';
+  const trash = make('button', 'icon');
+  trash.setAttribute('aria-label', 'Удалить');
+  trash.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>';
+  trash.onclick = () => { $('ask').close(); askRemove(); };
+  if (found) head.append(trash);
+  const form = make('form', 'new-item');
+  const input = make('input');
+  input.value = item.title;
+  input.setAttribute('aria-label', { shelf: 'Название полки', kind: 'Название категории', book: 'Название книги' }[of] || words.heading);
+  input.autocomplete = 'off';
+  input.enterKeyHint = 'done';
+  input.autofocus = !found;
+  const author = make('input');
+  author.value = item.author || '';
+  author.placeholder = 'Автор';
+  author.setAttribute('aria-label', 'Автор');
+  author.autocomplete = 'off';
+  author.enterKeyHint = 'done';
+  if (isBook) input.placeholder = 'Название';
+  form.id = 'rename';
+  const done = make('div', 'window-done'), button = make('button', '', 'Готово');
+  button.setAttribute('form', form.id);
+  button.disabled = !found;
+  done.append(button);
+  const message = make('p', 'empty');
+  message.setAttribute('role', 'alert');
+  message.hidden = true;
+  input.oninput = author.oninput = () => {
+    button.disabled = !found && !tidy(input.value);
+    message.hidden = true;
+    preview();
+  };
+  form.onsubmit = e => {
+    e.preventDefault();
+    const title = tidy(input.value) || item.title;   // название стёрли — остаётся прежнее
+    if (!title) return;
+    const same = isBook ? sameBook(title, tidy(author.value), found) : findSame(of, title);
+    if (same && same.id !== id) {
+      const place = isBook && shelfTitle(same.shelf);
+      message.textContent = words.exists + (place ? ' на полке «' + place + '»' : '');
+      message.hidden = false;
+      message.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    changes.title = title;
+    if (isBook) changes.author = tidy(author.value) || undefined;
+    if (found) Object.assign(words.all().find(x => x.id === id) || {}, changes);
+    else (isBook ? books.unshift.bind(books) : shelves.push.bind(shelves))(Object.assign(item, changes, { id: Date.now() }));
+    $('ask').close();
+    save();
+    if (isBook && !found) show(placeOf(item.id));
+    else render();
+  };
+  form.append(input);
+  if (isBook) {
+    const line = make('div', 'author');
+    line.append(author);
+    form.append(line);
+    /* В новой книге после названия Enter ведёт к автору */
+    if (!found) {
+      input.enterKeyHint = 'next';
+      input.onkeydown = e => {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        e.preventDefault();
+        author.focus();
+      };
+    }
+  }
+  let preview = () => {};
+  const change = (field, value) => {
+    item[field] = changes[field] = value;
+    preview();
+  };
+  if (of === 'shelf') {
+    const look = make('div', 'look');
+    look.append(form);
+    preview = () => {
+      if (look.children.length > 1) look.firstChild.remove();
+      const tile = shelfTile('div', { ...item, title: tidy(input.value) });
+      tile.setAttribute('aria-hidden', 'true');
+      look.prepend(tile);
+    };
+    preview();
+    const colors = pick('Цвет', 'colors', names.map(c => [c, COLORS[c], b => b.style.setProperty('--cover', tint(c))]),
+      item.color, c => change('color', c));
+    const signs = pick('Знак', 'signs', [[undefined, 'Без знака', b => { b.textContent = 'Нет'; }],
+      ...Object.keys(SIGNS).map(s => [s, SIGNS[s][0], b => { b.innerHTML = signIcon(s); }])], item.sign, s => change('sign', s));
+    if (found) (colors.querySelector('[aria-pressed=true]') || colors.firstChild).autofocus = true;
+    openWindow(true, head, look, message, colors, signs, done);
+  } else {
+    const signs = pick('Иконка', 'signs', [['mark', 'Закладка'], ...Object.keys(SIGNS).map(s => [s, SIGNS[s][0]])]
+      .map(([s, name]) => [s, name, b => { b.innerHTML = signIcon(s); }]), isBook ? bookSign(item) : kindSign(item), s => change('sign', s));
+    const colorNow = () => isBook ? bookColor(item) : kindColor(item);
+    preview = () => {
+      if (form.firstChild !== input) form.firstChild.remove();
+      form.prepend(badge(signIcon(isBook ? bookSign(item) : kindSign(item)), colorNow()));
+    };
+    preview();
+    const colors = pick('Цвет иконки', 'colors', names.map(c => [c, COLORS[c], b => b.style.setProperty('--cover', tint(c))]),
+      colorNow(), c => change('color', c));
+    if (found) (colors.querySelector('[aria-pressed=true]') || colors.firstChild).autofocus = true;
+    const rest = [];
+    if (isBook && shelves.length) {
+      const list = make('div', 'options');
+      list.setAttribute('role', 'group');
+      list.setAttribute('aria-label', 'Полка');
+      const fill = () => list.replaceChildren(...[{ title: 'Все книги' }, ...shelves].map(s =>
+        option(s.title, shelfOf(item) === s.id, () => {
+          change('shelf', s.id);
+          fill();
+          [...colors.children].forEach((b, i) => b.setAttribute('aria-pressed', names[i] === bookColor(item)));
+        })));
+      fill();
+      rest.push(make('p', 'label', 'Полка'), list);
+    }
+    openWindow(true, head, form, message, colors, signs, ...rest, done);
+  }
+  input.setSelectionRange(input.value.length, input.value.length);
+}
+/* Сколько страниц прочитано за день: book.log = { '2026-12-30': 25 }. Меню складывает из этого месяцы */
+const dayKey = () => new Date().toLocaleDateString('sv');
+function logPages(book, count) {
+  const log = { ...book.log };
+  if (count > 0) log[dayKey()] = (log[dayKey()] || 0) + count;
+  /* Страницу исправили назад — убираем лишнее, начиная с последних дней */
+  for (const day of Object.keys(log).sort().reverse()) {
+    if (count >= 0) break;
+    const less = Math.min(log[day], -count);
+    log[day] -= less;
+    count += less;
+    if (!log[day]) delete log[day];
+  }
+  if (Object.keys(log).length) book.log = log; else delete book.log;
+}
+/* Страницы и состояние книги. Правим копию: пока не нажали «Готово», сама книга не меняется */
+function askReading(found) {
+  const book = { ...found };
+  $('ask').style.setProperty('--tint', tint(bookColor(book)));
+  const title = make('span', '', book.title + ': чтение');
+  title.id = 'ask-title';
+  title.hidden = true;
+  const field = (label, hint) => {
+    const input = make('input');
+    input.setAttribute('aria-label', label);
+    input.inputMode = 'numeric';
+    input.enterKeyHint = 'done';
+    input.autocomplete = 'off';
+    input.maxLength = 5;
+    input.placeholder = hint;
+    input.oninput = () => {
+      input.value = input.value.replace(/\D/g, '');
+      message.hidden = true;
+      preview();
+    };
+    input.onchange = commit;
+    input.onfocus = () => input.select();
+    return input;
+  };
+  const page = field('Страница, где остановился', '0'), pages = field('Сколько всего страниц', 'всего');
+  const percent = make('span', 'percent');
+  const slide = make('input', 'slide');
+  slide.type = 'range';
+  slide.min = 0;
+  slide.setAttribute('aria-label', 'Страница');
+  slide.oninput = () => {
+    page.value = Number(slide.value) || '';
+    message.hidden = true;
+    preview();
+  };
+  slide.onchange = commit;
+  const message = make('p', 'empty');
+  message.setAttribute('role', 'alert');
+  message.hidden = true;
+  const form = make('form'), numbers = make('div', 'pages'), tail = make('span', 'total tail');
+  pages.className = 'total';
+  numbers.append(page, make('span', '', 'из'), pages, tail, percent);
+  form.append(numbers, slide);
+  form.id = 'progress';
+  const done = make('div', 'window-done'), button = make('button', '', 'Готово');
+  button.setAttribute('form', form.id);
+  done.append(button);
+  form.onsubmit = e => {
+    e.preventDefault();
+    if (!commit()) return;
+    $('ask').close();
+    keep();
+  };
+  let before = book.status === 'done' && book.page !== book.pages ? book.page : undefined;   // где был до «Прочитана»
+  const states = make('div', 'states');
+  states.setAttribute('role', 'group');
+  states.setAttribute('aria-label', 'Состояние');
+  for (const [id, name] of Object.entries(STATES)) {
+    const row = make('button');
+    row.type = 'button';
+    row.innerHTML = icon(STATE_SIGNS[id]);
+    row.append(name);
+    row.onclick = () => {
+      const next = book.status === id ? undefined : id;
+      let at = book.page;
+      if (next === 'done') { before = at; at = book.pages || at; }
+      /* Уже не «Прочитана» — возвращаемся туда, где был, или к началу */
+      else if (book.status === 'done' || (at && at === book.pages)) at = before;
+      update({ status: next, page: at });
+    };
+    row.dataset.state = id;
+    states.append(row);
+  }
+  /* Пока двигают или печатают, всё показывает то, что в полях */
+  function preview() {
+    const at = Number(page.value), all = Number(pages.value), fits = at <= all;
+    percent.textContent = at && all && fits ? Math.max(1, Math.floor(at / all * 100)) + '%' : '';
+    tail.textContent = pagesWord(all);
+    slide.disabled = !all;
+    slide.max = all || 1;
+    slide.value = Math.min(at, all);
+    /* Середина ручки не доходит до края полоски, поэтому поправка на её половину */
+    const part = all ? Math.min(at / all, 1) : 0;
+    slide.style.setProperty('--at', 'calc(12px + (100% - 24px) * ' + part + ')');
+    if (!part) slide.style.setProperty('--at', '0%');
+    for (const x of [page, pages]) x.style.width = (x.value.length || (x === page ? 1 : 5)) + 'ch';
+  }
+  function fill() {
+    page.value = (book.status === 'done' && book.pages || book.page) || '';
+    pages.value = book.pages || '';
+    for (const row of states.children) row.setAttribute('aria-pressed', row.dataset.state === book.status);
+    form.classList.toggle('planned', book.status === 'want' && !book.page);
+    preview();
+  }
+  function update(fields) {
+    Object.assign(book, fields);
+    fill();
+  }
+  /* «Готово»: переносим правки в саму книгу и отмечаем прочитанное за сегодня */
+  function keep() {
+    const real = books.find(b => b.id === found.id);
+    if (!real || ['status', 'page', 'pages'].every(key => real[key] === book[key])) return;
+    const was = real.status, old = real.page || 0;
+    /* Дочитана не сегодня — значит, её взяли снова: прошлое чтение из истории не убираем */
+    const again = was === 'done' && real.doneOn !== dayKey();
+    Object.assign(real, { status: book.status, page: book.page, pages: book.pages, readAt: Date.now() });
+    if (real.status === 'done' && was !== 'done') {
+      /* Сразу «Прочитана», без страниц до этого — книга прочитана раньше, к этому месяцу не относится */
+      if (was === 'reading' || old) {
+        real.doneOn = dayKey();
+        logPages(real, (real.page || 0) - old);
+      }
+    } else if (!again) {
+      if (was === 'done' && real.status !== 'done') delete real.doneOn;
+      logPages(real, (real.page || 0) - old);
+    }
+    save();
+    render();
+  }
+  function commit() {
+    const at = Number(page.value) || undefined, all = Number(pages.value) || undefined;
+    if ((at === book.page || (book.status === 'done' && at === all)) && all === book.pages) return true;
+    if (at && all && at > all) {
+      message.textContent = 'Страница ' + at + ' не подходит: в книге всего ' + all;
+      message.hidden = false;
+      return false;
+    }
+    let status = book.status;
+    if (at && at === all) {
+      if (status !== 'done') before = book.page;
+      status = 'done';
+    } else if (at !== book.page && (at || status === 'done') || (at && !status)) status = 'reading';
+    update({ page: at, pages: all, status });
+    return true;
+  }
+  fill();
+  openWindow(true, title, form, message, states, done);
+  (slide.disabled || form.classList.contains('planned') ? states.firstChild : slide).focus();
+}
+function openWindow(high, ...content) {
+  $('ask').onclose = null;
+  $('ask').className = high === 'fan' ? 'fan' : high ? 'high' : '';
+  $('ask').replaceChildren(...content);
+  $('ask').showModal();
+  $('ask').scrollTop = 0;
+}
+/* Окно с вопросом: choices — [текст, пояснение, действие] */
+function ask(question, choices) {
+  const title = make('p', '', question);
+  title.id = 'ask-title';
+  const cancel = option('Отмена', null, () => $('ask').close());
+  cancel.autofocus = true;
+  openWindow(false, title, ...choices.map(([text, hint, action]) => {
+    const row = option(text, null, () => { $('ask').close(); action(); });
+    row.firstChild.append(make('small', '', hint));
+    row.classList.add('danger');
+    return row;
+  }), cancel);
+}
+function askRemove() {
+  const { type: of, id } = view;
+  const words = ITEMS[of];
+  const title = words.all().find(x => x.id === id).title;
+  const count = countIn(of, id);
+  if (of === 'shelf') return ask('Удалить полку «' + title + '»?', [['Удалить', count ? 'Книги останутся' : 'Книг на ней нет', () => removeItem(of, id)]]);
+  const stay = of === 'book' && thoughtsOn({ id }).length ? '. Мысли останутся в дневнике' : '';
+  ask('Удалить «' + title + '»?', count ? [
+    [words.only, words.left, () => removeItem(of, id, false)],
+    [words.both + ' (' + count + ')', 'Вернуть их будет нельзя' + stay, () => removeItem(of, id, true)]
+  ] : [['Удалить', 'Записей здесь нет' + stay, () => removeItem(of, id, false)]]);
+}
+/* Нажатие мимо окна закрывает его; выделение текста, которое закончилось снаружи, — нет */
+let pressedOutside = false;
+$('ask').onpointerdown = e => {
+  const r = $('ask').getBoundingClientRect();
+  pressedOutside = e.target === $('ask') && ($('ask').className === 'fan' || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+};
+$('ask').onclick = e => { if (pressedOutside && e.target === $('ask')) $('ask').close(); };
+const ARABIC = /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc]+(?:[^\p{L}\n]*[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc]+)*/gu;
+/* Арабские слова в тексте оборачиваются, чтобы показать их крупнее */
+function enlarge(part) {
+  if (typeof part !== 'string') {
+    part.replaceChildren(...enlarge(part.textContent));
+    return [part];
+  }
+  const out = [];
+  let at = 0;
+  for (const found of part.matchAll(ARABIC)) {
+    const word = make('i', 'ar', found[0]);
+    word.lang = 'ar';
+    out.push(part.slice(at, found.index), word);
+    at = found.index + found[0].length;
+  }
+  out.push(part.slice(at));
+  return out.filter(p => p !== '');
+}
+const onlyArabic = text => text.search(ARABIC) >= 0 && !/\p{L}/u.test(text.replace(ARABIC, ''));
+function putText(box, pieces) {
+  box.append(...pieces.flatMap(enlarge));
+  const text = box.textContent;
+  for (const word of box.querySelectorAll('.ar')) {
+    const before = document.createRange();
+    before.setStart(box, 0);
+    before.setEndBefore(word);
+    const at = before.toString().length;
+    const end = text.indexOf('\n', at);
+    const line = text.slice(text.lastIndexOf('\n', at - 1) + 1, end < 0 ? undefined : end);
+    word.classList.toggle('word', !onlyArabic(line));
+  }
+}
+function textRow(item, about, onclick, words = []) {
+  const row = make('button', 'note');
+  const text = make('span');
+  const body = item.text.replace(LINES, '\n').trim();
+  putText(text, [...(item.word ? [make('b', '', item.word), body && '\n'] : []), ...highlight(body, words)]);
+  row.append(text, make('small', '', about));
+  row.onclick = onclick;
+  return row;
+}
+const aboutNote = (note, hide) => [
+  isWord(note) ? 'Словарь' : hide !== 'kind' && kindName(note.kind),
+  hide !== 'book' && bookTitle(note.book),
+  dateText(note.id)
+].filter(Boolean).join(' · ');
+/* В карточке мало места: пустые строки между абзацами не показываем */
+const noteRow = (note, words, open) => textRow({ ...note, text: note.text.replace(LINES, '\n').replace(/\n\s*\n/g, '\n') }, aboutNote(note, open ? '' : view.type), open || (() => openNote(note)), words);
+/* Дневник — для мыслей: текст без рамок, дата мелко под ним */
+function dayRow(day, words) {
+  const row = textRow(day, dateText(day.id), () => openDiary(day), words);
+  row.classList.add('page');
+  if (noteOf(day) || bookOf(day)) {
+    row.lastChild.insertAdjacentHTML('beforeend', icon(MARK));
+    const mark = row.lastChild.lastChild;
+    mark.classList.add('clip');
+    mark.removeAttribute('aria-hidden');
+    mark.setAttribute('role', 'img');
+    mark.setAttribute('aria-label', noteOf(day) ? 'Прикреплена запись' : 'Прикреплена книга');
+  }
+  return row;
+}
+/* Мысль может быть о записи или слове (day.note) или о книге целиком (day.book). Удалённое просто не находится */
+const noteOf = day => notes.find(n => n.id === day.note);
+const bookOf = day => books.find(b => b.id === day.book);
+const thoughtsOn = item => diary.filter(d => d.note === item.id || d.book === item.id);
+const thoughtRows = (days, open) => days.length ? [make('p', 'label', days.length > 1 ? 'Мои мысли' : 'Моя мысль'), ...days.map(d => textRow(d, dateText(d.id), () => open(d)))] : [];
+function noteSign(note) {
+  const kind = kinds.find(k => k.id === note.kind);
+  return isWord(note) ? [signIcon('letters'), 'ochre'] : kind ? [signIcon(kindSign(kind)), kindColor(kind)] : [icon(MARK), 'blue'];
+}
+/* Словарь: по алфавиту, под каждой буквой свой список */
+const wordName = note => note.word || opening(note.text);
+function wordRow(note, words = []) {
+  const row = option('', null, () => openNote(note));
+  const about = words.length ? note.text.replace(LINES, ' ').trim() : note.text.trim() && note.word ? opening(note.text) : '';
+  const box = make('span', 'title'), name = make('span'), small = make('small');
+  putText(name, highlight(wordName(note), words));
+  small.dir = 'auto';
+  small.append(...highlight(about, words));
+  box.append(name);
+  if (about) box.append(small);
+  row.replaceChildren(box);
+  return row;
+}
+const wordGroup = rows => {
+  const box = group(...rows);
+  box.classList.add('records');
+  return box;
+};
+const sortedWords = () => notes.filter(isWord).sort((a, b) => wordName(a).localeCompare(wordName(b), 'ru'));
+function renderWords() {
+  const letters = new Map();
+  for (const n of sortedWords()) {
+    const letter = (plain(wordName(n)).match(/[\p{L}\p{N}]/u) || ['…'])[0].toLocaleUpperCase('ru');
+    letters.set(letter, [...(letters.get(letter) || []), wordRow(n)]);
+  }
+  $('list').replaceChildren(...[...letters].flatMap(([letter, rows]) => [make('p', 'label letter', letter), wordGroup(rows)]));
+  if (!letters.size) $('list').append(make('p', 'empty', 'Нажми +'));
+}
+function renderNotes() {
+  const shown = view.type === 'all' ? notes.filter(n => !isWord(n)) : notes.filter(n => n[view.type] === view.id);
+  $('list').replaceChildren(...shown.map(n => noteRow(n)));
+  if (view.type === 'book') $('list').prepend(readingRow(books.find(b => b.id === view.id)));
+  if (!shown.length) $('list').append(make('p', 'empty', 'Нажми +'));
+  if (view.type === 'book') {
+    const rows = thoughtRows(thoughtsOn(view), openDiary);
+    if (rows.length) rows[0].classList.add('gap');
+    $('list').append(...rows);
+  }
+}
+
+/* Поиск: в «Дневнике» — только по дневнику, в остальных разделах — по книгам и записям */
+const MARKS = /[\u0301\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/;   // ударения и огласовки при поиске не важны
+const plain = text => lower(text).replace(/ё/g, 'е').replace(/[أإآٱ]/g, 'ا').replace(new RegExp(MARKS, 'g'), '');
+function highlight(text, words) {
+  if (!words.length || lower(text).length !== text.length) return [text];
+  const low = plain(text);
+  const place = [];           // где в тексте стоит каждая буква из low
+  for (let i = 0; i < text.length; i++) if (!MARKS.test(text[i])) place.push(i);
+  place.push(text.length);
+  const first = Math.min(...words.map(w => low.indexOf(w)).filter(i => i >= 0));
+  let at = 0;
+  const parts = [];
+  if (first > 90 && first !== Infinity) {
+    at = low.lastIndexOf(' ', first - 40) + 1;
+    parts.push('…');
+  }
+  while (at < low.length) {
+    let start = Infinity, size = 0;
+    for (const w of words) {
+      const i = low.indexOf(w, at);
+      if (i >= 0 && (i < start || (i === start && w.length > size))) { start = i; size = w.length; }
+    }
+    if (start === Infinity) break;
+    parts.push(text.slice(place[at], place[start]), make('mark', '', text.slice(place[start], place[start + size])));
+    at = start + size;
+  }
+  parts.push(text.slice(place[at]));
+  return parts;
+}
+function renderSearch() {
+  const inDays = view.from.type === 'diary', onlyWords = view.from.type === 'words';
+  if ($('query').value !== view.query) $('query').value = view.query;
+  $('query').placeholder = inDays ? 'Найти в дневнике' : onlyWords ? 'Найти слово' : 'Найти';
+  const words = plain(view.query).split(/\s+/).filter(Boolean);
+  const fits = (...where) => { const all = plain(where.filter(Boolean).join(' ')); return words.every(w => all.includes(w)); };
+  const found = !words.length ? [] : inDays
+    ? diary.filter(d => fits(d.text, dateText(d.id, true))).map(d => dayRow(d, words))
+    : onlyWords ? sortedWords().filter(n => fits(n.word, n.text, bookTitle(n.book))).map(n => wordRow(n, words))
+    : [
+        ...shelves.filter(s => fits(s.title)).map(s => pictureRow(SIGNS[s.sign] ? signIcon(s.sign) : icon(FOLDER), s.color, s.title, 'Полка · ' + booksText(countIn('shelf', s.id)), () => show({ type: 'shelf', id: s.id }))),
+        ...books.filter(b => fits(b.title, b.author)).map(b => bookRow(b)),
+        ...notes.filter(n => fits(n.word, n.text, kindName(n.kind), kindTitle(n.kind), bookTitle(n.book), (books.find(b => b.id === n.book) || {}).author)).map(n => noteRow(n, words))
+      ];
+  const rows = found.filter(x => x.classList.contains('option'));
+  $('list').replaceChildren(...(rows.length ? [(onlyWords ? wordGroup(rows) : group(...rows))] : []), ...found.filter(x => !rows.includes(x)));
+  if (words.length && !found.length) $('list').append(make('p', 'empty', 'Ничего не нашлось'));
+}
+$('find').onclick = () => show({ type: 'search', query: '', from: view });
+$('query').oninput = () => {
+  view.query = $('query').value;
+  renderSearch();
+  $('list').scrollTop = 0;
+};
+function renderDiary() {
+  $('list').replaceChildren(...diary.map(d => dayRow(d)));
+  if (!diary.length) $('list').append(make('p', 'empty', 'Нажми +'));
+}
+
+/* Меню */
+/* Тема: сначала как на устройстве; иконка в «Меню» включает другую */
+const SUN = 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 2.500v2M12 19.500v2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M2.500 12h2M19.500 12h2M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400';
+const MOON = 'M20.500 13.200A8.500 8.500 0 1 1 10.800 3.500a6.700 6.700 0 0 0 9.700 9.700z';
+const deviceDark = matchMedia('(prefers-color-scheme: dark)');
+let theme = 'auto';
+try { theme = localStorage.getItem('proba-theme') || 'auto'; } catch (e) {}
+const isDark = () => theme === 'auto' ? deviceDark.matches : theme === 'dark';
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name=theme-color]').content = isDark() ? '#141416' : '#f6f5f2';
+  $('theme').innerHTML = icon(isDark() ? SUN : MOON);
+  $('theme').setAttribute('aria-label', isDark() ? 'Светлая тема' : 'Тёмная тема');
+}
+applyTheme();
+deviceDark.addEventListener('change', applyTheme);
+$('theme').onclick = () => {
+  theme = isDark() ? 'light' : 'dark';
+  try { localStorage.setItem('proba-theme', theme); } catch (e) {}
+  applyTheme();
+};
+const number = n => n.toLocaleString('ru');
+const pagesWord = n => ({ one: 'страница', few: 'страницы' }[plural.select(n)] || 'страниц');
+const readIn = (book, month) => Object.entries(book.log || {}).reduce((sum, [day, n]) => sum + (day.startsWith(month) ? n : 0), 0);
+let chosenMonth = null, byYear = false;
+/* Что читалось за день, месяц или год ('2026-12-30', '2026-12', '2026'), больше всего — первым */
+const booksIn = month => books.map(b => [b, readIn(b, month)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+/* Книги за месяц или год: в меню три самые читаемые, все остальные — на своём экране */
+const readRow = ([b, n]) =>
+  pictureRow(signIcon(bookSign(b)), bookColor(b), b.title, number(n) + ' ' + pagesWord(n), () => show({ type: 'book', id: b.id, from: view }));
+function readRows(key) {
+  const list = booksIn(key);
+  /* Ради одной книги отдельный экран не нужен */
+  if (list.length < 5) return list.map(readRow);
+  return [...list.slice(0, 3).map(readRow), countedRow('Все книги', list.length, () => show({ type: 'read', key }))];
+}
+const renderRead = () => $('list').replaceChildren(group(...booksIn(view.key).map(readRow)));
+function periodName(key) {
+  if (key.length === 4) return key + ' год';
+  const name = new Date(key + '-01T00:00').toLocaleDateString('ru', { month: 'long' });
+  return name[0].toUpperCase() + name.slice(1) + ' ' + key.slice(0, 4);
+}
+function aboutPeriod(key) {
+  const list = booksIn(key), pages = list.reduce((sum, x) => sum + x[1], 0);
+  return booksText(list.length) + ' · ' + number(pages) + ' ' + pagesWord(pages);
+}
+/* Чтение: на экране один месяц по дням или один год по месяцам, остальные листаются вбок,
+   название едет следом. Столбик поделён на цвета книг, снизу та, которую читали больше */
+/* Пока убрано из меню; страницы по дням продолжают записываться, вернуть — вызвать в renderMenu */
+function readingCard() {
+  const now = new Date(), today = dayKey();
+  const first = books.flatMap(b => Object.keys(b.log || {})).sort()[0] || '';
+  const start = first && first < today ? first : today;
+  const two = n => String(n).padStart(2, '0');
+  const month = (date, style) => date.toLocaleDateString('ru', { month: style });
+  const big = s => s[0].toUpperCase() + s.slice(1);
+  const lastRead = year => (books.flatMap(b => Object.keys(b.log || {})).filter(d => d.startsWith(year)).sort().pop() || year + '-12').slice(0, 7);
+  const pages = [];   // key, название и столбики каждой страницы
+  for (let y = Number(start.slice(0, 4)); y <= now.getFullYear(); y++) {
+    if (byYear) {
+      pages.push({ key: String(y), name: String(y), full: y + ' год',
+        bars: Array.from({ length: 12 }, (_, m) => ({ key: y + '-' + two(m + 1), date: new Date(y, m, 1) })) });
+      continue;
+    }
+    for (let m = 0; m < 12; m++) {
+      const key = y + '-' + two(m + 1), date = new Date(y, m, 1), full = month(date, 'long');
+      if (key < start.slice(0, 7) || key > today.slice(0, 7)) continue;
+      const count = new Date(y, m + 1, 0).getDate();
+      pages.push({ key, full: full + ' ' + y, name: big(full) + ' ' + y,
+        bars: Array.from({ length: count }, (_, d) => ({ key: key + '-' + two(d + 1) })) });
+    }
+  }
+  const last = pages.length - 1;
+  const whole = make('div'), head = make('div', 'reading-head');
+  const card = make('div', 'group months'), names = make('div', 'names'), line = make('div');
+  const track = make('div', 'track'), read = make('div');
+  const change = year => {
+    byYear = year;
+    const fresh = readingCard();
+    whole.replaceWith(fresh);
+    fresh.querySelector('.switch [aria-pressed=true]').focus();
+  };
+  const choice = make('div', 'switch');
+  choice.setAttribute('role', 'group');
+  choice.setAttribute('aria-label', 'Показывать чтение');
+  for (const year of [false, true]) {
+    const b = make('button', '', year ? 'Год' : 'Месяц');
+    b.setAttribute('aria-pressed', byYear === year);
+    b.onclick = () => { if (byYear !== year) change(year); };
+    choice.append(b);
+  }
+  head.append(make('p', 'label', 'Чтение'), choice);
+  let at = -1;
+  const go = (i, how) => track.scrollTo({ left: i * track.clientWidth, behavior: how });
+  const glide = i => go(i, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
+  const arrow = (step, label, path) => {
+    const b = make('button', 'icon');
+    b.innerHTML = icon(path);
+    b.setAttribute('aria-label', label);
+    b.onclick = () => glide(at + step);
+    return b;
+  };
+  const earlier = arrow(-1, byYear ? 'Прошлый год' : 'Прошлый месяц', 'M14.500 6l-6 6 6 6');
+  const next = arrow(1, byYear ? 'Следующий год' : 'Следующий месяц', 'M9.500 6l6 6-6 6');
+  const middle = make('div', 'name');
+  middle.setAttribute('aria-live', 'polite');
+  middle.append(line);
+  names.append(earlier, middle, next);
+  const choose = i => {
+    if (i === at) return;
+    /* Перелистнули — запоминаем место. У года это последний месяц с чтением; текущий месяц сменится сам */
+    if (at >= 0) chosenMonth = i === last ? null : byYear ? lastRead(pages[i].key) : pages[i].key;
+    at = i;
+    [...line.children].forEach((x, n) => { x.ariaHidden = n === i ? null : 'true'; });
+    /* Дошли до края — стрелка гаснет, а клавиатура остаётся на соседней */
+    const held = [earlier, next].find(b => b === document.activeElement);
+    earlier.disabled = i === 0;
+    next.disabled = i === last;
+    if (held && held.disabled) (held === next ? earlier : next).focus();
+    [...track.children].forEach((page, n) => { page.inert = n !== i; });
+    read.replaceChildren(...readRows(pages[i].key));
+  };
+  pages.forEach(({ key, name, full, bars }, i) => {
+    line.append(make('span', '', name));
+
+    const total = books.reduce((sum, b) => sum + readIn(b, key), 0);
+    const done = books.filter(b => (b.doneOn || '').startsWith(key)).length;
+    const page = make('section'), chart = make('div', byYear ? 'days year' : 'days');
+    page.setAttribute('aria-label', full);
+    for (const bar of bars) {
+      bar.list = booksIn(bar.key);
+      bar.pages = bar.list.reduce((sum, x) => sum + x[1], 0);
+    }
+    /* Пара страниц не должна выглядеть как рекорд */
+    const most = Math.max(20, ...bars.map(b => b.pages));
+    const words = bar => bar.list.map(([b, n]) => b.title + ': ' + number(n) + ' ' + pagesWord(n));
+    bars.forEach((bar, n) => {
+      const column = make('i'), later = bar.key > today.slice(0, bar.key.length);
+      if (bar.pages) {
+        column.className = 'read';
+        column.style.height = bar.pages / most * 100 + '%';
+        for (const [b, count] of bar.list) {
+          const part = make('b');
+          part.style.flexGrow = count;
+          part.style.background = tint(bookColor(b));
+          column.append(part);
+        }
+      } else if (later) column.className = 'later';
+      if (byYear) {
+        const short = month(bar.date, 'short'), open = make('button'), label = make('small', '', short[0]);
+        const box = make('span');
+        label.append(make('span', '', short.slice(1, 3)));
+        box.append(column);
+        open.append(box, label);
+        open.title = words(bar).join('\n');
+        open.setAttribute('aria-label', month(bar.date, 'long') + ': ' + number(bar.pages) + ' ' + pagesWord(bar.pages));
+        open.disabled = later || bar.key < start.slice(0, 7);
+        open.onclick = () => { chosenMonth = bar.key; change(false); };
+        chart.append(open);
+        return;
+      }
+      if (bar.pages) column.title = words(bar).join('\n');
+      column.style.gridColumn = n + 1;
+      chart.append(column);
+    });
+    if (!byYear) {
+      chart.setAttribute('role', 'img');
+      chart.setAttribute('aria-label', bars.filter(b => b.pages).map(b => Number(b.key.slice(8)) + ' числа: ' + words(b).join(', ')).join('; ') || 'Чтения не было');
+    }
+    page.append(make('span', 'big', number(total)), make('span', 'about', pagesWord(total) + (done ? ' · дочитано: ' + booksText(done) : '')), chart);
+    track.append(page);
+  });
+  track.onscroll = () => {
+    if (!track.clientWidth) return;
+    const place = track.scrollLeft / track.clientWidth;
+    line.style.transform = 'translateX(' + -place * 100 + '%)';
+    choose(Math.max(0, Math.min(last, Math.round(place))));
+  };
+  /* Открываем выбранное, и оно остаётся на месте, когда меняется ширина окна */
+  const found = pages.findIndex(p => (chosenMonth || '').startsWith(p.key));
+  choose(found < 0 ? last : found);
+  let width = 0;
+  new ResizeObserver(() => {
+    if (track.clientWidth === width) return;
+    width = track.clientWidth;
+    go(at, 'instant');
+    track.onscroll();
+  }).observe(track);
+  card.append(names, track, read);
+  if (!first) card.append(make('p', 'hint', 'Отмечай в книге страницу, на которой остановился, и столбики начнут расти'));
+  whole.append(head, card);
+  return whole;
+}
+function renderMenu(message = '') {
+  const file = make('input');
+  file.type = 'file';
+  file.accept = '.json,application/json';
+  file.hidden = true;
+  file.onchange = async () => {
+    if (file.files[0]) renderMenu(restore(await file.files[0].text()));
+  };
+  const note = make('p', 'empty', message);
+  note.setAttribute('role', 'status');
+  const pair = make('div', 'pair');
+  for (const [name, action] of [['Скачать', download], ['Загрузить', () => file.click()]]) {
+    const b = make('button', '', name);
+    b.setAttribute('aria-label', name + ' копию');
+    b.onclick = action;
+    pair.append(b);
+  }
+  const fact = (path, color, name, n) => {
+    const row = make('div', 'option fact');
+    row.append(badge(icon(path), color), make('span', '', name), make('b', '', number(n)));
+    return row;
+  };
+  /* Книгу могли начать заново, поэтому берём большее: где стоит сейчас или сколько набралось по дням */
+  const readPages = b => Math.max((b.status === 'done' && b.pages || b.page) || 0, readIn(b, ''));
+  $('list').replaceChildren(
+    make('p', 'label', 'За всё время'),
+    group(
+      fact(STATE_SIGNS.done, 'moss', 'Прочитано книг', books.filter(b => b.status === 'done').length),
+      fact(SIGNS.book[1], 'wine', 'Страниц', books.reduce((sum, b) => sum + readPages(b), 0)),
+      fact(MARK, 'blue', 'Записей', notes.filter(n => !isWord(n)).length),
+      fact(SIGNS.letters[1], 'ochre', 'Слов в словаре', notes.filter(isWord).length),
+      fact(SIGNS.pen[1], 'plum', 'Мыслей в дневнике', diary.length)),
+    ...cloudRow().map(x => { x.classList.add('every'); return x; }),
+    make('p', 'label gap', 'Копия'),
+    pair,
+    file, note);
+}
+function backup() {
+  return JSON.stringify({ app: 'biblioteka', version: 3, saved: new Date().toISOString(), shelves, books, kinds, notes, diary }, null, 1);
+}
+function download() {
+  const d = new Date();
+  const two = n => String(n).padStart(2, '0');
+  const link = make('a');
+  link.href = URL.createObjectURL(new Blob([backup()], { type: 'application/json' }));
+  link.download = 'biblioteka-kopiya-' + d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + '.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+/* Копия только добавляет недостающее: то, что уже есть в приложении, не меняется */
+function restore(json) {
+  let data;
+  try { data = JSON.parse(json); } catch (e) {}
+  const builtIn = id => KINDS.some(k => k.id === id);
+  const theirShelves = data && data.shelves || [];   // до третьей версии полок не было
+  const good = (list, field) => Array.isArray(list) &&
+    list.every(x => x && (typeof x.id === 'number' || (list === data.kinds && builtIn(x.id))) && typeof x[field] === 'string' && x[field].trim());
+  if (!data || data.app !== 'biblioteka' || !good(theirShelves, 'title') || !good(data.books, 'title') || !good(data.kinds, 'title') || !Array.isArray(data.notes) ||
+      !good(data.notes.map(n => n && typeof n.word === 'string' && typeof n.text === 'string' ? { ...n, text: n.text + n.word } : n), 'text') || !good(data.diary, 'text')) return 'Это не копия из этого приложения. Ничего не изменилось.';
+
+  /* В старых копиях начальных категорий нет — берём те, что нужны записям */
+  const theirKinds = [...KINDS.filter(k => !data.kinds.some(x => x.id === k.id) && data.notes.some(n => n.kind === k.id)), ...data.kinds];
+  const words = s => typeof s === 'string' && tidy(s) || undefined;
+  const whole = n => Number.isInteger(n) && n > 0 ? n : undefined;
+  const isDay = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s);
+  const days = log => {
+    const good = Object.entries(log && typeof log === 'object' ? log : {}).filter(([day, n]) => isDay(day) && whole(n));
+    return good.length ? Object.fromEntries(good) : undefined;
+  };
+  const newId = {};
+  const merge = (of, mine, theirs) => {
+    const result = [...mine];
+    for (const { id, title, author, color, sign, shelf, status, page, pages, readAt, log, doneOn } of theirs) {
+      const same = result.find(x => x.id === id) || (of === 'book' ? sameBook(title, words(author)) : findSame(of, title));
+      if (!same) result.push(
+        of === 'shelf' ? { id, title, color: COLORS[color] ? color : 'wine', sign: SIGNS[sign] ? sign : undefined } :
+        of === 'book' ? { id, title, author: words(author), shelf: newId['shelf' + shelf], color: COLORS[color] ? color : undefined, sign: SIGNS[sign] || sign === 'mark' ? sign : undefined,
+          status: STATES[status] ? status : undefined, page: whole(page), pages: whole(pages), readAt: whole(readAt),
+          log: days(log), doneOn: isDay(doneOn) ? doneOn : undefined } :
+        { id, title, color: COLORS[color] ? color : undefined, sign: SIGNS[sign] || sign === 'mark' ? sign : undefined });
+      newId[of + id] = same ? same.id : id;
+    }
+    return result;
+  };
+  const mergedShelves = merge('shelf', shelves, theirShelves);
+  const mergedBooks = merge('book', books, data.books);
+  const mergedKinds = merge('kind', kinds, theirKinds);
+  const missing = (mine, theirs) => theirs.filter(x => !mine.some(y => y.id === x.id));
+  const newNotes = missing(notes, data.notes).map(({ id, word, text, kind, book }) => ({
+    id, text, ...(typeof word === 'string' ? { word } : {}),
+    kind: newId['kind' + kind],
+    book: newId['book' + book]
+  }));
+  const newDays = missing(diary, data.diary).map(({ id, text, note, book }) => ({ id, text, note: whole(note), book: newId['book' + book] }));
+  const newestFirst = (a, b) => b.id - a.id;
+  const added = mergedShelves.length - shelves.length + mergedBooks.length - books.length + mergedKinds.length - kinds.length + newNotes.length + newDays.length;
+  shelves = mergedShelves;
+  books = mergedBooks.sort(newestFirst);
+  kinds = mergedKinds;
+  notes = [...notes, ...newNotes].sort(newestFirst);
+  diary = [...diary, ...newDays].sort(newestFirst);
+  save();
+  return added ? 'Готово. Добавлено из копии: ' + added + '.' : 'Всё из этой копии уже есть в приложении.';
+}
+$('back').onclick = () => show(parentOf(view));
+$('edit').onclick = () => askRename(view);
+for (const type of TABS) $('tab-' + type).onclick = () => show({ type });
+
+/* Лист */
+function closePanels() {
+  toggle('kind', 'kinds', false);
+  toggle('book', 'books', false);
+  toggle('link', 'links', false);
+}
+function setDraft(change, button) {
+  Object.assign(draft, change);
+  if (current) { Object.assign(current, draft); save(); }
+  renderSheet();
+  $(button).focus();
+}
+function choice(svg, color, title, about, pressed, onclick) {
+  const row = option(title, pressed, onclick), box = badge(svg, color || 'ash');
+  if (about) row.firstChild.append(make('small', '', about));
+  if (!color) box.classList.add('none');
+  row.prepend(box);
+  return row;
+}
+/* О чём может быть мысль: книги, записи и слова; выбранное — первым */
+function renderLinks() {
+  const input = make('input'), rows = make('div');
+  input.type = 'search';
+  input.placeholder = 'Найти книгу или запись';
+  input.setAttribute('aria-label', 'Найти книгу или запись');
+  input.autocomplete = 'off';
+  input.enterKeyHint = 'search';
+  const pick = link => setDraft({ note: undefined, book: undefined, ...link }, 'link');
+  const fill = () => {
+    const words = plain(input.value).split(/\s+/).filter(Boolean), chosen = noteOf(draft) || bookOf(draft);
+    const fits = (...where) => { const all = plain(where.filter(Boolean).join(' ')); return words.every(w => all.includes(w)); };
+    const noteFits = n => fits(n.word, n.text, kindName(n.kind), kindTitle(n.kind), bookTitle(n.book));
+    const bookChoice = b => choice(signIcon(bookSign(b)), bookColor(b), b.title, b.author, b === chosen, () => pick({ book: b.id }));
+    const noteChoice = n => {
+      const row = choice(...noteSign(n), '', aboutNote(n), n === chosen, () => pick({ note: n.id }));
+      const name = make('span', '', wordName(n));
+      name.dir = 'auto';
+      row.children[1].prepend(name);
+      return row;
+    };
+    const now = readingNow();
+    const ofBooks = [...now, ...books.filter(b => !now.includes(b)).sort(byTitle)].filter(b => b !== chosen && fits(b.title, b.author));
+    const ofNotes = notes.filter(n => n !== chosen && hasText(n) && noteFits(n));
+    const part = (name, list) => list.length ? [make('p', 'label', name), ...list] : [];
+    const first = !chosen ? [] : notes.includes(chosen) ? (noteFits(chosen) ? [noteChoice(chosen)] : []) : fits(chosen.title, chosen.author) ? [bookChoice(chosen)] : [];
+    rows.replaceChildren(
+      ...(words.length ? [] : [choice(icon('M6 12h12'), null, 'Не прикреплять', '', !chosen, () => pick({}))]),
+      ...first, ...part('Книги', ofBooks.map(bookChoice)), ...part('Записи', ofNotes.map(noteChoice)));
+    if (!first.length && !ofBooks.length && !ofNotes.length) rows.append(make('p', 'empty', words.length ? 'Ничего не нашлось' : 'Книг и записей пока нет'));
+    $('links').scrollTop = 0;
+  };
+  input.oninput = fill;
+  fill();
+  $('links').replaceChildren(input, rows);
+}
+$('link').onclick = () => {
+  const open = $('links').hidden;
+  closePanels();
+  if (open) renderLinks();
+  toggle('link', 'links', open);
+};
+function renderSheet() {
+  const plain = icon('M5 7h14M5 12h14M5 17h9');
+  const label = (id, chosen, svg, color, text) => {
+    $(id).innerHTML = svg;
+    $(id).append(make('span', 'cut', text));
+    $(id).classList.toggle('set', !!chosen);
+    $(id).style.setProperty('--tint', tint(color));
+  };
+  const kind = kinds.find(k => k.id === draft.kind), book = books.find(b => b.id === draft.book);
+  label('kind', kind, kind ? signIcon(kindSign(kind)) : plain, kind && kindColor(kind), kind ? kind.title : PLAIN);
+  label('book', book, signIcon(book ? bookSign(book) : 'book'), book && bookColor(book), book ? book.title : 'Книга');
+  const note = noteOf(draft);
+  if (note) label('link', note, ...noteSign(note), wordName(note));
+  else label('link', book, book ? signIcon(bookSign(book)) : icon(MARK), book && bookColor(book), book ? book.title : 'Прикрепить');
+  $('kinds').replaceChildren(
+    choice(plain, null, PLAIN, '', !draft.kind, () => setDraft({ kind: undefined }, 'kind')),
+    ...kinds.map(k => choice(signIcon(kindSign(k)), kindColor(k), k.title, '', draft.kind === k.id, () => setDraft({ kind: k.id }, 'kind'))),
+    plusForm('kind', k => setDraft({ kind: k.id }, 'kind')));
+  /* Сначала то, что читаю, дальше по алфавиту */
+  const now = readingNow();
+  $('books').replaceChildren(
+    choice(icon('M6 12h12'), null, 'Без книги', '', !draft.book, () => setDraft({ book: undefined }, 'book')),
+    ...[...now, ...books.filter(b => !now.includes(b)).sort(byTitle)].map(b =>
+      choice(signIcon(bookSign(b)), bookColor(b), b.title, b.author, draft.book === b.id, () => setDraft({ book: b.id }, 'book'))),
+    plusForm('book', book => setDraft({ book: book.id }, 'book')));
+  closePanels();
+}
+function openSheet(item) {
+  current = item;
+  $('word').value = item && item.word || '';
+  checkTwin();
+  fillText(item ? item.text : '');
+  $('home').hidden = true;
+  $('sheet').hidden = false;
+  isNew = !item;
+  setReading(!isNew);
+  $('text').scrollTop = 0;
+}
+function paragraph(text) {
+  const p = make('p');
+  putText(p, [text]);
+  return p;
+}
+/* Новая запись сразу пишется, уже созданная открывается для чтения; правка — по карандашу */
+function setReading(on) {
+  reading = on;
+  $('write').hidden = $('leave').hidden = !on;
+  $('done').hidden = on;
+  $('discard').hidden = on || !current;
+  $('about').hidden = on;
+  $('book').hidden = inDiary;
+  $('link').hidden = !inDiary;
+  $('kind').hidden = inDiary || inWords;
+  $('word').hidden = on || !inWords;
+  checkTwin();
+  $('text').hidden = on;
+  chooseCut(null);
+  $('read').hidden = !on;
+  if (on) {
+    $('read').replaceChildren(...(current.word ? [make('h2', '', current.word)] : []), ...current.text.trim().split(LINES).flatMap((part, i) =>
+      [...(i ? [make('hr')] : []), ...(part ? [paragraph(part)] : [])]), $('info'), linked());
+    $('read').scrollTop = 0;
+  }
+  const date = inDiary ? dateText(current ? current.id : Date.now()) : '';
+  $('day').textContent = on ? '' : date;
+  $('info').textContent = on ? date || aboutNote(current) : '';
+  closePanels();
+  if (on) $('read').focus({ preventScroll: true });
+  else {
+    parts().forEach(fit);
+    (inWords && !hasText({ text: textValue() }) ? $('word') : parts().pop()).focus({ preventScroll: true });
+  }
+}
+$('write').onclick = () => setReading(false);
+/* Связанное с открытым листом. По карточке переходим, «Назад» возвращает сюда же */
+function linked() {
+  const box = make('div');
+  box.id = 'linked';
+  if (inDiary) {
+    const note = noteOf(current), book = bookOf(current);
+    if (note) box.append(noteRow(note, [], () => follow(note)));
+    else if (book) {
+      const row = bookRow(book), day = current.id;
+      /* Пришли из этой же книги — возвращаемся в неё, а не идём по кругу */
+      row.onclick = () => view.type === 'book' && view.id === book.id ? render() : show({ type: 'book', id: book.id, from: { ...view, day } });
+      box.append(group(row));
+    } else box.hidden = true;
+    return box;
+  }
+  const days = thoughtsOn(current);
+  const think = make('button', 'think');
+  think.innerHTML = icon(SIGNS.pen[1]);
+  think.append('Дневник');
+  think.setAttribute('aria-label', 'Дневник: написать мысль');
+  think.onclick = () => { const note = current.id; remember(); openDiary(null, note); };
+  box.append(...thoughtRows(days, follow), think);
+  return box;
+}
+const remember = () => trail.push(current.id);
+function follow(item) {
+  /* Переход туда, откуда пришли, — это шаг назад, а не новый */
+  if (trail[trail.length - 1] === item.id) trail.pop(); else remember();
+  openItem(item);
+}
+const openItem = item => diary.includes(item) ? openDiary(item) : openNote(item);
+function goBack() {
+  while (trail.length) {
+    const id = trail.pop(), item = diary.find(d => d.id === id) || notes.find(n => n.id === id);
+    if (item) { openItem(item); return true; }
+  }
+  return false;
+}
+/* Лист: куски текста (textarea), между ними черты. В записи черта хранится строкой LINE */
+const parts = () => [...$('text').querySelectorAll('textarea')];
+const textValue = () => parts().map(p => p.value).join('\n' + LINE + '\n');
+let lastPart = null;          // кусок, где курсор был последним
+function newPart(value) {
+  const area = make('textarea');
+  area.setAttribute('aria-label', 'Текст');
+  area.value = value;
+  return area;
+}
+function fit(area) {
+  const top = $('text').scrollTop;
+  area.classList.toggle('ar', onlyArabic(area.value));
+  area.style.flex = 'none';
+  area.style.height = '0';
+  area.style.height = area.scrollHeight + 'px';
+  area.style.flex = '';
+  $('text').scrollTop = top;
+}
+function newCut() {
+  const cut = make('div', 'divider');
+  const rule = make('button', 'rule');
+  rule.setAttribute('aria-label', 'Черта');
+  const cross = make('button', 'icon');
+  cross.setAttribute('aria-label', 'Удалить черту');
+  cross.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+  cross.hidden = true;
+  cut.append(rule, cross);
+  cut.onmousedown = e => e.preventDefault();
+  rule.onclick = () => chooseCut(cross.hidden ? cut : null);
+  cross.onclick = () => removeCut(cut);
+  return cut;
+}
+function chooseCut(chosen) {
+  for (const cut of $('text').querySelectorAll('.divider')) {
+    cut.classList.toggle('chosen', cut === chosen);
+    cut.lastChild.hidden = cut !== chosen;
+  }
+}
+function afterCuts() {
+  const all = parts();
+  all[0].placeholder = all.length === 1 ? inWords ? 'Значение' : 'Пиши…' : '';
+  all.forEach(fit);
+}
+function fillText(text) {
+  $('text').replaceChildren(...text.split(LINES).flatMap((part, i) =>
+    [...(i ? [newCut()] : []), newPart(part)]));
+  lastPart = null;
+  afterCuts();
+}
+function removeCut(cut) {
+  const above = cut.previousSibling, below = cut.nextSibling;
+  const at = above.value.length;
+  above.value += (above.value && below.value ? '\n' : '') + below.value;
+  chooseCut(null);
+  below.remove();
+  cut.remove();
+  afterCuts();
+  above.focus({ preventScroll: true });
+  above.setSelectionRange(at, at);
+  changed();
+}
+$('line').onmousedown = e => e.preventDefault();
+$('line').onclick = () => {
+  const area = lastPart && lastPart.isConnected ? lastPart : parts().pop();
+  const before = area.value.slice(0, area.selectionStart).replace(/\n$/, '');
+  const below = newPart(area.value.slice(area.selectionEnd).replace(/^\n/, ''));
+  const cut = newCut();
+  area.value = before;
+  area.after(cut, below);
+  chooseCut(null);
+  afterCuts();
+  below.focus({ preventScroll: true });
+  below.setSelectionRange(0, 0);
+  cut.scrollIntoView({ block: 'nearest' });
+  changed();
+};
+document.addEventListener('click', e => { if (!e.target.closest('.divider')) chooseCut(null); });
+/* У самой черты: первое стирание выбирает её, второе убирает; стрелки переходят через неё */
+$('text').addEventListener('beforeinput', e => {
+  const back = /^delete.*Backward$/.test(e.inputType);
+  const area = e.target;
+  if (!back && !/^delete.*Forward$/.test(e.inputType)) return;
+  if (area.selectionStart !== area.selectionEnd || area.selectionStart !== (back ? 0 : area.value.length)) return;
+  const cut = back ? area.previousSibling : area.nextSibling;
+  if (!cut) return;
+  e.preventDefault();
+  if (cut.classList.contains('chosen')) removeCut(cut); else chooseCut(cut);
+});
+$('text').addEventListener('keydown', e => {
+  const area = e.target;
+  if (area.tagName !== 'TEXTAREA' || e.shiftKey || e.metaKey || e.altKey || e.ctrlKey || area.selectionStart !== area.selectionEnd) return;
+  const up = ['ArrowUp', 'ArrowLeft'].includes(e.key) && area.selectionStart === 0;
+  const down = ['ArrowDown', 'ArrowRight'].includes(e.key) && area.selectionStart === area.value.length;
+  const cut = up ? area.previousSibling : down ? area.nextSibling : null;
+  if (!cut) return;
+  e.preventDefault();
+  chooseCut(null);
+  const next = up ? cut.previousSibling : cut.nextSibling;
+  next.focus();
+  const at = up ? next.value.length : 0;
+  next.setSelectionRange(at, at);
+});
+new ResizeObserver(() => { if (!$('text').hidden) parts().forEach(fit); }).observe($('text'));
+function openDiary(day, note) {
+  inDiary = true;
+  inWords = false;
+  current = day;
+  draft = day ? { note: day.note, book: day.book } : { note };
+  renderSheet();
+  openSheet(day);
+}
+function openWord(word) {
+  inDiary = false;
+  inWords = true;
+  current = word;
+  draft = { book: word ? word.book : undefined };
+  renderSheet();
+  openSheet(word);
+}
+/* О повторе только предупреждаем: у слова может быть и другое значение */
+function checkTwin() {
+  const word = tidy($('word').value);
+  $('twin').hidden = $('word').hidden || !word || !notes.some(n => n !== current && isWord(n) && bare(n.word) === bare(word));
+}
+$('word').oninput = () => { changed(); checkTwin(); };
+$('word').onfocus = closePanels;
+$('word').onkeydown = e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  e.preventDefault();
+  parts()[0].focus();
+};
+function openNote(note) {
+  if (note && isWord(note)) return openWord(note);
+  inDiary = inWords = false;
+  current = note;
+  draft = note ? { kind: note.kind, book: note.book } : ['book', 'kind'].includes(view.type) ? { [view.type]: view.id } : {};
+  renderSheet();
+  openSheet(note);
+}
+for (const [button, panel] of [['kind', 'kinds'], ['book', 'books']]) {
+  $(button).onclick = () => {
+    const open = $(panel).hidden;
+    closePanels();
+    toggle(button, panel, open);
+    /* Если выбранное не помещается, прокручиваем к нему */
+    const chosen = open && $(panel).querySelector('[aria-pressed=true]');
+    if (!chosen) return;
+    const box = $(panel).getBoundingClientRect(), row = chosen.getBoundingClientRect(), form = $(panel).lastChild.offsetHeight;
+    if (row.bottom > box.bottom - form) $(panel).scrollTop += row.top - box.top - (box.height - form - row.height) / 2;
+  };
+}
+$('sheet').addEventListener('keydown', e => {
+  const button = ['kind', 'book', 'link'].find(b => $(b).getAttribute('aria-expanded') === 'true');
+  if (e.key !== 'Escape' || e.isComposing || !button) return;
+  closePanels();
+  $(button).focus();
+});
+$('text').addEventListener('focusin', e => {
+  if (e.target.tagName !== 'TEXTAREA') return;
+  lastPart = e.target;
+  closePanels();
+});
+$('text').oninput = e => {
+  chooseCut(null);
+  fit(e.target);
+  changed();
+};
+function changed() {
+  const text = textValue();
+  if (!current) {
+    if (!text.trim() && !$('word').value.trim()) return;
+    current = { id: Date.now(), ...draft };
+    (inDiary ? diary : notes).unshift(current);
+    $('discard').hidden = false;
+  }
+  current.text = text;
+  if (inWords) current.word = $('word').value;
+  const list = inDiary ? diary : notes;
+  if (!list.includes(current)) list.unshift(current);   // удалили в другом окне, а здесь дописывают
+  save(true);
+}
+$('add').onclick = () => view.type === 'library' ? askAdd() : ['shelf', 'books'].includes(view.type) ? askRename({ type: 'book' }) : view.type === 'diary' ? openDiary(null) : view.type === 'words' ? openWord(null) : openNote(null);
+$('discard').onclick = () => ask(inWords ? 'Удалить слово?' : inDiary ? 'Удалить мысль?' : 'Удалить запись?', [['Удалить', (inWords ? 'Вернуть его будет нельзя' : 'Вернуть её будет нельзя') + (!inDiary && thoughtsOn(current).length ? '. Мысли останутся в дневнике' : ''), () => {
+  notes = notes.filter(n => n !== current);
+  diary = diary.filter(d => d !== current);
+  save();
+  goBack() || render();
+}]]);
+function tidyWord() { if (inWords && current) current.word = tidy(current.word); }
+function leaveSheet() {
+  tidyWord();
+  notes = notes.filter(hasText);
+  diary = diary.filter(hasText);
+  if (view.type === 'records' && notes.includes(current)) view = { type: 'all' };
+  save();
+  goBack() || render();
+}
+$('leave').onclick = leaveSheet;
+$('done').onclick = () => {
+  if (isNew || !hasText(current)) leaveSheet();
+  else {
+    tidyWord();
+    save();
+    setReading(true);
+  }
+};
+/* Облако. Каждое устройство хранит все записи у себя и работает без интернета.
+   base — какими записи были при последнем обмене: по нему видно, что изменили здесь, а что на другом устройстве.
+   Вход нужен один раз; пароль не сохраняется */
+const CLOUD = { url: 'https://nuckmuvtsvmienttuvss.supabase.co', key: 'sb_publishable_qJFkHxNx0wEwGhcZSjVjBw_aTcfsPQY' };
+const LOGIN = 'knigi-login';
+let login = null, cloudSays = '', syncing = false, syncAgain = false, syncTimer = null, asked = null;
+try { login = JSON.parse(localStorage.getItem(LOGIN)); } catch (e) {}
+function setLogin(next) {
+  login = next;
+  try { if (next) localStorage.setItem(LOGIN, JSON.stringify(next)); else localStorage.removeItem(LOGIN); } catch (e) {}
+}
+/* В записи поля могут стоять в разном порядке, поэтому сравниваем их в одном */
+const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sorted(x[k])])) : x;
+const canon = x => JSON.stringify(sorted(JSON.parse(JSON.stringify(x))));
+class NoLogin extends Error {}
+async function reach(path, body, token) {
+  const stop = new AbortController(), late = setTimeout(() => stop.abort(), 20000);
+  try {
+    const answer = await fetch(CLOUD.url + path, { method: body ? 'POST' : 'GET', signal: stop.signal, cache: 'no-store',
+      headers: { apikey: CLOUD.key, ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      body: body && JSON.stringify(body) });
+    const result = await answer.json().catch(() => null);
+    if (!answer.ok) throw Object.assign(new Error(result && (result.error_code || result.code || result.message) || 'cloud'), { status: answer.status });
+    return result;
+  } finally { clearTimeout(late); }
+}
+const asLogin = a => ({ access: a.access_token, refresh: a.refresh_token, until: Date.now() + a.expires_in * 1000, user: a.user.id, email: a.user.email });
+async function enter(email, password) { setLogin(asLogin(await reach('/auth/v1/token?grant_type=password', { email, password }))); }
+/* Пропуск живёт около часа, потом меняем на новый. Другое окно могло уже сменить его */
+async function pass() {
+  try { login = JSON.parse(localStorage.getItem(LOGIN)) || login; } catch (e) {}
+  if (!login || !login.refresh) throw new NoLogin();
+  if (login.until - Date.now() > 60000) return login.access;
+  try { setLogin(asLogin(await reach('/auth/v1/token?grant_type=refresh_token', { refresh_token: login.refresh }))); } catch (e) {
+    if (e.status >= 400 && e.status < 500 && e.status !== 429) { setLogin({ user: login.user, email: login.email }); throw new NoLogin(); }
+    throw e;
+  }
+  return login.access;
+}
+const writing = () => !$('sheet').hidden && !reading;
+const sameId = id => x => String(x.id) === id;
+
+/* Одну запись изменили на двух устройствах: берём по каждому полю то, что менялось.
+   Если меняли один и тот же текст, остаются обе версии */
+function joined(key, was, here, there) {
+  const mix = { ...there };
+  let extra = null;
+  for (const field of new Set([...Object.keys(here), ...Object.keys(there)])) {
+    const [a, b, c] = [was[field], here[field], there[field]].map(x => JSON.stringify(x));
+    if (b === c || b === a) continue;
+    if (field === 'log' && c !== a && here.log && there.log) {
+      mix.log = { ...there.log };
+      for (const day in here.log) mix.log[day] = Math.max(here.log[day], there.log[day] || 0);
+      continue;
+    }
+    if (field === 'text' && c !== a && there.text && here.text) {
+      if (there.text.includes(here.text)) continue;
+      if (!here.text.includes(there.text)) extra = { ...there };
+    }
+    if (here[field] === undefined) delete mix[field]; else mix[field] = here[field];
+  }
+  return [mix, extra];
+}
+function takeRow(base, row) {
+  const [get, set] = STORE[row.list], list = get();
+  const here = list.find(sameId(row.id)), there = row.gone ? null : JSON.parse(row.body);
+  const old = base[row.list][row.id];
+  const a = old ? old[1] : null, b = here ? canon(here) : null, c = there ? canon(there) : null;
+  base[row.list][row.id] = [row.rev, c];
+  if (b === c) return;
+  const put = item => {
+    if (here) { for (const field of Object.keys(here)) delete here[field]; Object.assign(here, item); }
+    else { list.push(item); if (NEWEST_FIRST.includes(row.list)) list.sort((x, y) => y.id - x.id); }
+  };
+  if (a === b) { if (there) put(there); else set(list.filter(x => x !== here)); return; }
+  if (!there) return;          // там удалили, здесь дописали — оставляем
+  if (!here) return put(there);   // здесь удалили, там дописали — возвращаем
+  const [mix, extra] = joined(row.list, a ? JSON.parse(a) : {}, here, there);
+  put(mix);
+  if (extra) {
+    do extra.id++; while (list.some(x => x.id === extra.id));
+    list.push(extra);
+    list.sort((x, y) => y.id - x.id);
+  }
+}
+function toSend(base) {
+  const rows = [];
+  for (const key in STORE) {
+    const ids = new Set();
+    for (const x of STORE[key][0]()) {
+      const id = String(x.id), old = base[key][id];
+      ids.add(id);
+      if ((key === 'notes' || key === 'diary') && !hasText(x)) continue;
+      const body = canon(x);
+      if (!old || old[1] !== body) rows.push({ list: key, id, body, gone: false, base: old ? old[0] : 0 });
+    }
+    for (const id in base[key]) if (base[key][id][1] !== null && !ids.has(id)) rows.push({ list: key, id, body: '', gone: true, base: base[key][id][0] });
+  }
+  return rows;
+}
+/* Сначала записи ложатся на устройство и только потом отметка об обмене: если всё оборвётся посередине, обмен просто повторится */
+async function keepHere() {
+  await inTurn(push);
+  if (failed || unsaved()) throw new Error('local');
+}
+async function exchange() {
+  await keepHere();
+  await inTurn(pull);
+  const token = await pass(), user = login.user;
+  let meta = await shelf('cloud');
+  if (!meta || meta.user !== user) meta = { user, cursor: 0, base: Object.fromEntries(Object.keys(STORE).map(k => [k, {}])) };
+  for (let round = 0; round < 6; round++) {
+    let busy = false;
+    for (;;) {
+      const rows = await reach('/rest/v1/items?select=list,id,body,gone,rev&rev=gt.' + meta.cursor + '&order=rev.asc&limit=500', null, token);
+      /* Пока пишут, чужое не подставляем: возьмём, когда закончат */
+      if (writing()) { busy = rows.length > 0; break; }
+      if (!login || login.user !== user) throw new NoLogin();
+      const before = JSON.stringify(unsaved());
+      for (const row of rows) if (STORE[row.list]) takeRow(meta.base, row);
+      if (rows.length) {
+        const news = JSON.stringify(unsaved()) !== before;
+        if (news) redraw();
+        await keepHere();
+        meta.cursor = rows[rows.length - 1].rev;
+        await shelf('cloud', meta);
+      }
+      if (rows.length < 500) break;
+    }
+    if (!meta.cursor && !kinds.length && !notes.length && !books.length && !HERE_FILE) { kinds = firstKinds(); await keepHere(); render(); }
+    const rows = toSend(meta.base).slice(0, 200);
+    if (!rows.length) return;
+    const answer = await reach('/rest/v1/rpc/push_items', { changes: rows }, token);
+    const sent = new Map(rows.map(r => [r.list + ' ' + r.id, r]));
+    for (const done of answer.saved) meta.base[done.list][done.id] = [done.rev, sent.get(done.list + ' ' + done.id).gone ? null : sent.get(done.list + ' ' + done.id).body];
+    await shelf('cloud', meta);
+    if (busy && !answer.saved.length) return;
+  }
+}
+async function sync() {
+  clearTimeout(syncTimer);
+  if (!CLOUD.url || !login || !rev) return;
+  if (syncing) { syncAgain = true; return; }
+  syncing = true;
+  try {
+    await (navigator.locks ? navigator.locks.request('knigi-sync', exchange) : exchange());
+    say('ok');
+  } catch (e) {
+    if (e.status === 401 && login && login.refresh) setLogin({ ...login, until: 0 });   // пропуск устарел — в следующий раз возьмём новый
+    say(e instanceof NoLogin ? 'login' : navigator.onLine === false || e.name === 'TypeError' || e.name === 'AbortError' ? 'offline' : 'wait');
+    if (!(e instanceof NoLogin)) syncTimer = setTimeout(sync, 30000);
+  }
+  syncing = false;
+  if (syncAgain) { syncAgain = false; syncSoon(); }
+}
+function syncSoon() {
+  if (!CLOUD.url || !login) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(sync, 1500);
+}
+function say(state) {
+  cloudSays = state;
+  const line = document.getElementById('cloud-says');
+  if (line) line.textContent = cloudText();
+}
+const cloudText = () => ({ ok: 'Всё сохранено', offline: 'Нет интернета. Отправлю, когда появится', wait: 'Облако не отвечает. Пробую ещё', login: 'Нужно войти ещё раз' }[cloudSays] || 'Обмениваюсь…');
+addEventListener('online', syncSoon);
+addEventListener('focus', syncSoon);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSoon(); });
+setInterval(() => { if (!document.hidden && !syncing) sync(); }, 60000);
+
+/* Вход: на новом устройстве — вместо разделов, на остальных — в окне из «Меню» */
+function loginForm(after) {
+  const form = make('form', 'login');
+  const field = (type, name, auto) => {
+    const input = make('input');
+    input.type = type;
+    input.placeholder = name;
+    input.setAttribute('aria-label', name);
+    input.autocomplete = auto;
+    input.autocapitalize = 'off';
+    input.required = true;
+    return input;
+  };
+  const email = field('email', 'Почта', 'username'), password = field('password', 'Пароль', 'current-password');
+  const box = make('div', 'group'), message = make('p', 'empty'), button = make('button', 'enter', 'Войти');
+  message.setAttribute('role', 'alert');
+  message.hidden = true;
+  if (login && login.email) email.value = login.email;
+  box.append(email, password);
+  form.append(box, message, button);
+  form.noValidate = true;
+  form.onsubmit = async e => {
+    e.preventDefault();
+    message.hidden = true;
+    const oops = text => { message.textContent = text; message.hidden = false; };
+    if (!email.value.trim() || !password.value) return oops('Впиши почту и пароль');
+    const known = await shelf('cloud');
+    button.disabled = true;
+    try {
+      const old = login;
+      await enter(email.value.trim(), password.value);
+      /* Записи одного человека не должны уйти в облако другого */
+      if (known && known.user !== login.user) { setLogin(old); button.disabled = false; return oops('На этом устройстве записи другого входа'); }
+      say('');
+      after();
+    } catch (e) {
+      button.disabled = false;
+      oops(e.status === 400 || e.status === 401 ? 'Почта или пароль не подходят' : e.status === 429 ? 'Слишком много попыток. Подожди немного' : 'Не получилось. Проверь интернет');
+    }
+  };
+  return form;
+}
+function askCloud() {
+  const head = make('div', 'window-head', 'Облако');
+  head.id = 'ask-title';
+  if (!login || !login.refresh) return openWindow(true, head, loginForm(() => { $('ask').close(); renderMenu(); sync(); }));
+  const who = make('p', 'who', login.email), out = option('Выйти', null, async () => {
+    if (!HERE_FILE) {
+      await sync();
+      if (cloudSays !== 'ok') { note.textContent = 'Сначала нужно отправить записи в облако, а интернета нет'; note.hidden = false; return; }
+    }
+    const token = login.access;
+    setLogin(null);
+    fetch(CLOUD.url + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: CLOUD.key, Authorization: 'Bearer ' + token } }).catch(() => {});
+    await shelf('cloud', null);
+    if (!HERE_FILE) { await shelf('data', null); location.reload(); return; }
+    $('ask').close();
+    renderMenu();
+  });
+  const note = make('p', 'empty');
+  note.hidden = true;
+  note.setAttribute('role', 'alert');
+  out.firstChild.append(make('small', '', HERE_FILE ? 'Записи на этом Маке останутся' : 'Записи останутся в облаке, с этого устройства уберутся'));
+  openWindow(true, head, who, out, note);
+}
+function cloudRow() {
+  if (!CLOUD.url) return [];
+  const on = login && login.refresh;
+  const row = pictureRow(icon('M7 18.500a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 9.500a4.500 4.500 0 0 1-.5 9z'), 'sky', on ? 'Облако' : 'Войти в облако', on ? cloudText() : login ? cloudText() : 'Записи будут на всех твоих устройствах', askCloud);
+  row.querySelector('small').id = on ? 'cloud-says' : '';
+  return [group(row)];
+}
+/* Клавиатура телефона закрывает низ экрана, и страница об этом не знает: подгоняем высоту сами */
+if (window.visualViewport) {
+  const seenPart = visualViewport, fitScreen = () => {
+    const covered = innerHeight - seenPart.height * seenPart.scale > 80;
+    if (covered) document.documentElement.style.setProperty('--tall', seenPart.height * seenPart.scale + 'px');
+    else document.documentElement.style.removeProperty('--tall');
+    if (covered && seenPart.scale === 1 && scrollY) scrollTo(0, 0);
+  };
+  seenPart.addEventListener('resize', fitScreen);
+  seenPart.addEventListener('scroll', fitScreen);
+}
+start();
+if (!HERE_FILE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
