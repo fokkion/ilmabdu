@@ -275,8 +275,12 @@ dialog .label{margin:18px 0 0;padding:0}
 #kind[aria-expanded=true],#book[aria-expanded=true],#link[aria-expanded=true]{border-color:var(--muted)}
 #kind:focus-visible,#book:focus-visible,#link:focus-visible{border-radius:22px}
 #kind,#line,#book,#link{grid-row:1}
-/* В дневнике на узком экране черта уходит влево, чтобы «Прикрепить» и названия помещались */
-@media (max-width:359px){#line:has(~ #link:not([hidden])){grid-column:1;justify-self:start;margin-left:-10px}#link{grid-column:2/4}}
+/* В дневнике и словаре категории нет: черта встаёт на её место слева, вровень с текстом */
+#kind[hidden] ~ #line{grid-column:1;justify-self:start;justify-content:flex-start;margin-left:-3px}
+#kind[hidden] ~ :is(#book,#link){grid-column:2/4}
+/* Тонкая линия отделяет кнопки от текста, который под них уходит */
+#about{border-top:1px solid var(--line)}
+[data-typing] #about{min-height:56px}
 /* Список записей для мысли: поиск всегда сверху */
 #links input{position:sticky;top:0;z-index:1;display:block;box-sizing:border-box;width:100%;height:48px;border:0;border-bottom:1px solid var(--line);border-radius:0;outline:0;padding:0 16px;background:var(--surface);color:inherit;font:inherit}
 #links .option > span:not(.badge){display:block}
@@ -1986,8 +1990,8 @@ function openSheet(item) {
   $('home').hidden = true;
   $('sheet').hidden = false;
   isNew = !item;
-  setReading(!isNew);
   $('text').scrollTop = 0;
+  setReading(!isNew);
 }
 function paragraph(text) {
   const p = make('p');
@@ -2021,7 +2025,8 @@ function setReading(on) {
   if (on) $('read').focus({ preventScroll: true });
   else {
     parts().forEach(fit);
-    (inWords && !hasText({ text: textValue() }) ? $('word') : parts().pop()).focus({ preventScroll: true });
+    (inWords && !hasText({ text: textValue() }) ? $('word') : parts().includes(lastPart) ? lastPart : parts().pop()).focus({ preventScroll: true });
+    reveal(20);
   }
 }
 $('write').onclick = () => setReading(false);
@@ -2082,6 +2087,24 @@ function fit(area) {
   area.style.flex = '';
   $('text').scrollTop = top;
 }
+/* Держим строку с курсором на виду. Где она, поле не говорит: меряем копию текста */
+function reveal(room) {
+  const area = document.activeElement, box = $('text');
+  if (box.hidden || !area || area.tagName !== 'TEXTAREA' || !box.contains(area) || area.selectionStart !== area.selectionEnd) return;
+  const copy = make('div'), mark = make('span'), how = getComputedStyle(area), at = area.selectionEnd;
+  copy.style.cssText = 'position:absolute;top:0;left:0;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;unicode-bidi:plaintext;text-align:start';
+  copy.style.width = area.clientWidth + 'px';
+  for (const key of ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing']) copy.style[key] = how[key];
+  copy.append(area.value.slice(0, at), mark, area.value.slice(at) + '\u200b');
+  document.body.append(copy);
+  const line = parseFloat(how.lineHeight), seen = mark.getBoundingClientRect();
+  const middle = (seen.top + seen.bottom) / 2 - copy.getBoundingClientRect().top;
+  copy.remove();
+  const top = area.getBoundingClientRect().top - box.getBoundingClientRect().top + middle - line / 2, bottom = top + line;
+  if (bottom + room > box.clientHeight) box.scrollTop += Math.ceil(bottom + room - box.clientHeight);
+  else if (top < 0) box.scrollTop += Math.floor(top);
+}
+document.addEventListener('selectionchange', () => reveal(0));
 function newCut() {
   const cut = make('div', 'divider');
   const rule = make('button', 'rule');
@@ -2123,6 +2146,7 @@ function removeCut(cut) {
   afterCuts();
   above.focus({ preventScroll: true });
   above.setSelectionRange(at, at);
+  reveal(20);
   changed();
 }
 $('line').onmousedown = e => e.preventDefault();
@@ -2137,7 +2161,7 @@ $('line').onclick = () => {
   afterCuts();
   below.focus({ preventScroll: true });
   below.setSelectionRange(0, 0);
-  cut.scrollIntoView({ block: 'nearest' });
+  reveal(20);
   changed();
 };
 document.addEventListener('click', e => { if (!e.target.closest('.divider')) chooseCut(null); });
@@ -2166,7 +2190,7 @@ $('text').addEventListener('keydown', e => {
   const at = up ? next.value.length : 0;
   next.setSelectionRange(at, at);
 });
-new ResizeObserver(() => { if (!$('text').hidden) parts().forEach(fit); }).observe($('text'));
+new ResizeObserver(() => { if (!$('text').hidden) { parts().forEach(fit); reveal(20); } }).observe($('text'));
 function openDiary(day, note) {
   inDiary = true;
   inWords = false;
@@ -2229,6 +2253,7 @@ $('text').addEventListener('focusin', e => {
 $('text').oninput = e => {
   chooseCut(null);
   fit(e.target);
+  reveal(20);
   changed();
 };
 function changed() {
@@ -2608,6 +2633,7 @@ if (window.visualViewport) {
     const covered = innerHeight - seenPart.height * seenPart.scale > 80;
     if (covered) document.documentElement.style.setProperty('--tall', seenPart.height * seenPart.scale + 'px');
     else document.documentElement.style.removeProperty('--tall');
+    document.documentElement.toggleAttribute('data-typing', covered);
     if (covered && seenPart.scale === 1 && scrollY) scrollTo(0, 0);
   };
   seenPart.addEventListener('resize', fitScreen);
