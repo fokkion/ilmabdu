@@ -186,7 +186,19 @@ dialog .new-item .badge.tint{width:36px;height:36px;margin-left:-6px;color:var(-
 /* Подпись раздела — вровень с карточками */
 #list > .label:not(.letter){padding-left:0}
 .gap{margin-top:24px}
+/* Корзина: строка открывает удалённое, стрелка справа сразу возвращает */
+.gone{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+.gone .option{flex:1;min-width:0;border-top:0}
+.gone .title > span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.gone .icon{width:56px;margin:0;color:var(--muted)}
+.gone .icon:focus-visible{outline-offset:-3px}
+.clear{display:block;min-height:44px;margin:6px auto 0;padding:0 16px;color:var(--muted);text-align:center}
+.gone-text{max-height:38vh;max-height:38dvh;overflow-y:auto;margin-bottom:12px;font:17px/1.55 var(--serif)}
+.gone-text p{margin:0;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start}
+.gone-text hr{margin:14px 0;border:0;border-top:1px solid var(--line)}
 #info{flex:none;margin:0;padding:0 0 calc(20px + env(safe-area-inset-bottom));font-size:14px;color:var(--muted)}
+/* Лупа и карандаш рядом: оставляем больше места названию */
+#find:not([hidden]) ~ #edit{margin-left:-14px}
 #day{margin-left:auto;color:var(--muted);font-size:15px}
 .icon{flex:none;width:44px;margin-right:-10px;display:flex;align-items:center;justify-content:center}
 .new-item .icon{margin-right:0;height:52px;justify-content:flex-end}
@@ -316,7 +328,6 @@ dialog .login .forgot{margin-bottom:-12px}
 .login input:read-only{color:var(--muted)}
 dialog .login .group{border:0;background:var(--surface2)}
 dialog .login .empty{margin:0 0 12px}
-#list .cloud{margin-top:24px}
 .pair ~ .empty:empty{display:none}
 dialog .who{display:flex;align-items:center;gap:12px;margin-top:6px;padding:12px 14px;border-radius:14px;background:var(--surface2)}
 .who div{min-width:0}
@@ -476,13 +487,31 @@ let trail = [];               // откуда пришли на лист по к
 /* Записи лежат в файле «Записи.json»; читает и пишет его server.rb.
    seen — что в файле, насколько мы знаем: по нему видно, что изменили здесь, а что в другом окне.
    В файл уходит только изменённое */
-const STORE = {
+const LIVE = {
   shelves: [() => shelves, list => { shelves = list; }],
   books: [() => books, list => { books = list; }],
   kinds: [() => kinds, list => { kinds = list; }],
   notes: [() => notes, list => { notes = list; }],
   diary: [() => diary, list => { diary = list; }]
 };
+/* Корзина: удалённое помечено временем (deleted) и хранится вместе с живым — и в файле, и в облаке,
+   а разделы его не видят. Поэтому менять списки, которые уходят на хранение, надо через STORE */
+const bin = Object.fromEntries(Object.keys(LIVE).map(k => [k, []]));
+const STORE = Object.fromEntries(Object.entries(LIVE).map(([key, [get, set]]) => [key, [
+  () => inPlace(key, [...get(), ...bin[key]]),
+  list => {
+    list = inPlace(key, list);
+    places[key] = new Map(list.map((x, i) => [x.id, i]));
+    set(list.filter(x => !x.deleted));
+    bin[key] = list.filter(x => x.deleted);
+  }
+]]));
+/* Вернувшееся встаёт на прежнее место: записи и книги — по времени, полки и категории — где стояли */
+const places = {};
+function inPlace(key, list) {
+  const place = x => places[key] && places[key].has(x.id) ? places[key].get(x.id) : 1e9;
+  return [...list].sort(NEWEST_FIRST.includes(key) ? (a, b) => b.id - a.id : (a, b) => place(a) - place(b));
+}
 const NEWEST_FIRST = ['books', 'notes', 'diary'];
 const seen = {};
 for (const key in STORE) seen[key] = new Map();
@@ -664,6 +693,7 @@ async function start() {
   } else if (HERE_FILE || !CLOUD.url) kinds = firstKinds();
   notes = notes.filter(hasText);
   diary = diary.filter(hasText);
+  sweep();
   if (!answer.data && !HERE_FILE && CLOUD.url && !login) return welcome();
   render();
   sync();
@@ -781,18 +811,18 @@ function placeOf(id) {
 }
 const ITEMS = {
   shelf: {
-    all: () => shelves, keep: test => { shelves = shelves.filter(test); },
+    all: () => shelves,
     heading: 'Полка', exists: 'Такая полка уже есть'
   },
   book: {
     all: () => books, label: 'Название новой книги', placeholder: 'Новая книга…',
-    add: item => books.unshift(item), keep: test => { books = books.filter(test); },
+    add: item => books.unshift(item),
     heading: 'Книга', exists: 'Такая книга уже есть',
     only: 'Только книгу', both: 'Книгу и записи', left: 'Записи останутся, но уже без книги'
   },
   kind: {
     all: () => kinds, label: 'Название новой категории', placeholder: 'Новая категория…',
-    add: item => kinds.push(Object.assign(item, { color: Object.keys(COLORS).find(c => !kinds.some(k => kindColor(k) === c)) || 'blue' })), keep: test => { kinds = kinds.filter(test); },
+    add: item => kinds.push(Object.assign(item, { color: Object.keys(COLORS).find(c => !kinds.some(k => kindColor(k) === c)) || 'blue' })),
     heading: 'Категория', exists: 'Такая категория уже есть',
     only: 'Только категорию', both: 'Категорию и записи', left: 'Записи останутся обычными заметками'
   }
@@ -818,12 +848,13 @@ function addItem(of, title) {
   return item;
 }
 function removeItem(of, id, withNotes) {
-  const parent = parentOf(view);
-  ITEMS[of].keep(x => x.id !== id);
+  const parent = parentOf(view), item = ITEMS[of].all().find(x => x.id === id);
+  /* had — что было на полке, в книге или в категории: после возврата встанет обратно */
+  const inside = (of === 'shelf' ? books.filter(b => b.shelf === id) : notes.filter(n => n[of] === id));
+  if (inside.length && !withNotes) item.had = inside.map(x => x.id);
+  toBin([item, ...(withNotes ? inside : [])]);
   if (of === 'shelf') books = books.map(b => b.shelf === id ? { ...b, shelf: undefined } : b);
-  else notes = withNotes
-    ? notes.filter(n => n[of] !== id)
-    : notes.map(n => n[of] === id ? { ...n, [of]: undefined } : n);
+  else notes = notes.map(n => n[of] === id ? { ...n, [of]: undefined } : n);
   save();
   show(parent);
 }
@@ -866,12 +897,14 @@ const parentOf = v =>
   v.type === 'search' ? v.from :
   v.type === 'book' ? v.from || placeOf(v.id) :
   ['shelf', 'books'].includes(v.type) ? { type: 'library' } :
-  v.type === 'read' ? { type: 'menu' } :
+  ['read', 'trash'].includes(v.type) ? { type: 'menu' } :
   ['all', 'kind'].includes(v.type) ? { type: 'records' } : null;
 const NAMED = ['book', 'kind', 'shelf'];
 const isGone = v => v.type === 'books' ? !shelves.length || !books.length
   : v.type === 'read' ? !booksIn(v.key).length
   : NAMED.includes(v.type) && !ITEMS[v.type].all().some(x => x.id === v.id);
+/* Пока записей мало, в книге и категории всё видно и без поиска */
+const manyHere = v => ['book', 'kind'].includes(v.type) && countIn(v.type, v.id) + (v.type === 'book' ? thoughtsOn(v).length : 0) > 5;
 /* day — мысль, с карточки которой ушли в книгу: «Назад» возвращает к ней */
 function show({ day, ...next }) {
   view = next;
@@ -885,17 +918,17 @@ function render() {
   if (isGone(view)) view = parentOf(view);
   const searching = view.type === 'search';
   const at = searching ? view.from : view;
-  const tab = ['words', 'diary', 'menu'].includes(at.type) ? at.type : at.type === 'read' ? 'menu' :
+  const tab = ['words', 'diary', 'menu'].includes(at.type) ? at.type : ['read', 'trash'].includes(at.type) ? 'menu' :
     ['library', 'shelf', 'books', 'book'].includes(at.type) ? 'library' : 'records';
   $('heading').hidden = searching;
   $('query').hidden = !searching;
-  $('find').hidden = !['library', 'books', 'records', 'all', 'words', 'diary'].includes(view.type);
+  $('find').hidden = !['library', 'books', 'records', 'all', 'words', 'diary'].includes(view.type) && !manyHere(view);
   $('title').textContent =
     view.type === 'book' ? bookTitle(view.id) :
     view.type === 'shelf' ? shelfTitle(view.id) :
     view.type === 'kind' ? kindTitle(view.id) :
     view.type === 'read' ? periodName(view.key) :
-    { library: 'Библиотека', books: 'Все книги', records: 'Записи', all: 'Все записи', words: 'Словарь', diary: 'Дневник', menu: 'Меню' }[view.type];
+    { library: 'Библиотека', books: 'Все книги', records: 'Записи', all: 'Все записи', words: 'Словарь', diary: 'Дневник', menu: 'Меню', trash: 'Корзина' }[view.type];
   $('title').classList.toggle('long', !!parentOf(view));
   const by = view.type === 'book' ? books.find(b => b.id === view.id).author : view.type === 'read' && aboutPeriod(view.key);
   $('by').hidden = !by;
@@ -903,13 +936,13 @@ function render() {
   $('back').hidden = !parentOf(view);
   $('edit').hidden = !NAMED.includes(view.type) || !view.id;
   $('theme').hidden = view.type !== 'menu';
-  $('add').hidden = ['menu', 'read', 'search'].includes(view.type);
+  $('add').hidden = ['menu', 'read', 'trash', 'search'].includes(view.type);
   $('add').setAttribute('aria-label', { library: 'Добавить книгу или полку', shelf: 'Новая книга', books: 'Новая книга', words: 'Новое слово', diary: 'Новая мысль' }[view.type] || 'Новая запись');
   for (const name of TABS) {
     if (name === tab) $('tab-' + name).setAttribute('aria-current', 'page');
     else $('tab-' + name).removeAttribute('aria-current');
   }
-  ({ library: renderLibrary, shelf: renderShelf, books: renderBooks, records: renderRecords, words: renderWords, diary: renderDiary, menu: renderMenu, read: renderRead, search: renderSearch }[view.type] || renderNotes)();
+  ({ library: renderLibrary, shelf: renderShelf, books: renderBooks, records: renderRecords, words: renderWords, diary: renderDiary, menu: renderMenu, read: renderRead, trash: renderTrash, search: renderSearch }[view.type] || renderNotes)();
   $('sheet').hidden = true;
   $('home').hidden = false;
   trail = [];
@@ -1399,7 +1432,7 @@ function askRemove() {
   const stay = of === 'book' && thoughtsOn({ id }).length ? '. Мысли останутся в дневнике' : '';
   ask('Удалить «' + title + '»?', count ? [
     [words.only, words.left, () => removeItem(of, id, false)],
-    [words.both + ' (' + count + ')', 'Вернуть их будет нельзя' + stay, () => removeItem(of, id, true)]
+    [words.both + ' (' + count + ')', 'Полежат в корзине 30 дней' + stay, () => removeItem(of, id, true)]
   ] : [['Удалить', 'Записей здесь нет' + stay, () => removeItem(of, id, false)]]);
 }
 /* Нажатие мимо окна закрывает его; выделение текста, которое закончилось снаружи, — нет */
@@ -1462,7 +1495,7 @@ const aboutNote = (note, hide) => [
   dateText(note.id)
 ].filter(Boolean).join(' · ');
 /* В карточке мало места: пустые строки между абзацами не показываем */
-const noteRow = (note, words, open) => textRow({ ...note, text: note.text.replace(LINES, '\n').replace(/\n\s*\n/g, '\n') }, aboutNote(note, open ? '' : view.type), open || (() => openNote(note)), words);
+const noteRow = (note, words, open) => textRow({ ...note, text: note.text.replace(LINES, '\n').replace(/\n\s*\n/g, '\n') }, aboutNote(note, open ? '' : view.type === 'search' ? view.from.type : view.type), open || (() => openNote(note)), words);
 /* Дневник — для мыслей: текст без рамок, дата мелко под ним */
 function dayRow(day, words) {
   const row = textRow(day, dateText(day.id), () => openDiary(day), words);
@@ -1481,7 +1514,7 @@ function dayRow(day, words) {
 const noteOf = day => notes.find(n => n.id === day.note);
 const bookOf = day => books.find(b => b.id === day.book);
 const thoughtsOn = item => diary.filter(d => d.note === item.id || d.book === item.id);
-const thoughtRows = (days, open) => days.length ? [make('p', 'label', days.length > 1 ? 'Мои мысли' : 'Моя мысль'), ...days.map(d => textRow(d, dateText(d.id), () => open(d)))] : [];
+const thoughtRows = (days, open, words) => days.length ? [make('p', 'label', days.length > 1 ? 'Мои мысли' : 'Моя мысль'), ...days.map(d => textRow(d, dateText(d.id), () => open(d), words))] : [];
 function noteSign(note) {
   const kind = kinds.find(k => k.id === note.kind);
   return isWord(note) ? [signIcon('letters'), 'ochre'] : kind ? [signIcon(kindSign(kind)), kindColor(kind)] : [icon(MARK), 'blue'];
@@ -1527,7 +1560,7 @@ function renderNotes() {
   }
 }
 
-/* Поиск: в «Дневнике» — только по дневнику, в остальных разделах — по книгам и записям */
+/* Поиск: в «Дневнике» — только по дневнику, в книге и категории — только по ним, в остальных разделах — по книгам и записям */
 const MARKS = /[\u0301\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/;   // ударения и огласовки при поиске не важны
 const plain = text => lower(text).replace(/ё/g, 'е').replace(/[أإآٱ]/g, 'ا').replace(new RegExp(MARKS, 'g'), '');
 function highlight(text, words) {
@@ -1557,21 +1590,29 @@ function highlight(text, words) {
   return parts;
 }
 function renderSearch() {
-  const inDays = view.from.type === 'diary', onlyWords = view.from.type === 'words';
+  const inDays = view.from.type === 'diary', onlyWords = view.from.type === 'words', inside = ['book', 'kind'].includes(view.from.type) && view.from;
   if ($('query').value !== view.query) $('query').value = view.query;
-  $('query').placeholder = inDays ? 'Найти в дневнике' : onlyWords ? 'Найти слово' : 'Найти';
+  $('query').placeholder = inDays ? 'Найти в дневнике' : onlyWords ? 'Найти слово' : !inside ? 'Найти' : inside.type === 'book' ? 'Найти в книге' : 'Найти в категории';
   const words = plain(view.query).split(/\s+/).filter(Boolean);
   const fits = (...where) => { const all = plain(where.filter(Boolean).join(' ')); return words.every(w => all.includes(w)); };
-  const found = !words.length ? [] : inDays
+  /* Внутри книги её название, а внутри категории — её имя есть у всех записей, по ним не ищем */
+  const about = n => [n.word, n.text, ...(inside && inside.type === 'kind' ? [] : [kindName(n.kind), kindTitle(n.kind)]),
+    ...(inside && inside.type === 'book' ? [] : [bookTitle(n.book), (books.find(b => b.id === n.book) || {}).author])];
+  const found = !words.length ? [] : inside
+    ? [...notes.filter(n => n[inside.type] === inside.id && fits(...about(n))).map(n => noteRow(n, words)),
+       ...(inside.type === 'book' ? thoughtRows(thoughtsOn(inside).filter(d => fits(d.text, dateText(d.id, true))), openDiary, words) : [])]
+    : inDays
     ? diary.filter(d => fits(d.text, dateText(d.id, true))).map(d => dayRow(d, words))
     : onlyWords ? sortedWords().filter(n => fits(n.word, n.text, bookTitle(n.book))).map(n => wordRow(n, words))
     : [
         ...shelves.filter(s => fits(s.title)).map(s => pictureRow(SIGNS[s.sign] ? signIcon(s.sign) : icon(FOLDER), s.color, s.title, 'Полка · ' + booksText(countIn('shelf', s.id)), () => show({ type: 'shelf', id: s.id }))),
         ...books.filter(b => fits(b.title, b.author)).map(b => bookRow(b)),
-        ...notes.filter(n => fits(n.word, n.text, kindName(n.kind), kindTitle(n.kind), bookTitle(n.book), (books.find(b => b.id === n.book) || {}).author)).map(n => noteRow(n, words))
+        ...notes.filter(n => fits(...about(n))).map(n => noteRow(n, words))
       ];
   const rows = found.filter(x => x.classList.contains('option'));
   $('list').replaceChildren(...(rows.length ? [(onlyWords ? wordGroup(rows) : group(...rows))] : []), ...found.filter(x => !rows.includes(x)));
+  const label = $('list').querySelector('.label');
+  if (label && label.previousSibling) label.classList.add('gap');
   if (words.length && !found.length) $('list').append(make('p', 'empty', 'Ничего не нашлось'));
 }
 $('find').onclick = () => show({ type: 'search', query: '', from: view });
@@ -1583,6 +1624,109 @@ $('query').oninput = () => {
 function renderDiary() {
   $('list').replaceChildren(...diary.map(d => dayRow(d)));
   if (!diary.length) $('list').append(make('p', 'empty', 'Нажми +'));
+}
+
+/* Корзина */
+const TRASH = 'M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3';
+const BIN_DAYS = 30, DAY = 86400000;
+/* Разложить заново: помеченное — в корзину, остальное — по разделам */
+const sortOut = () => { for (const key in STORE) STORE[key][1](STORE[key][0]()); };
+/* Всё, что удалили одним нажатием, получает одно время и возвращается тоже вместе */
+function toBin(items) {
+  const at = Date.now();
+  for (const x of items) x.deleted = at;
+  sortOut();
+}
+function fromBin(at) {
+  const back = Object.entries(bin).flatMap(([key, list]) => list.filter(x => x.deleted === at).map(x => [key, x]));
+  for (const [, x] of back) delete x.deleted;
+  sortOut();
+  const link = (list, field, box) => {
+    for (const x of list) if (box.had.includes(x.id) && x[field] === undefined) x[field] = box.id;
+    delete box.had;
+  };
+  for (const [key, x] of back) if (x.had) {
+    if (key === 'shelves') link(STORE.books[0](), 'shelf', x); else link(STORE.notes[0](), key === 'books' ? 'book' : 'kind', x);
+  }
+  /* Книги или категории записи уже нет: возвращаем без неё, а если вернут и её, связь восстановится */
+  for (const [key, x] of back) for (const [field, where] of key === 'notes' ? [['book', 'books'], ['kind', 'kinds']] : key === 'books' ? [['shelf', 'shelves']] : []) {
+    if (x[field] === undefined || LIVE[where][0]().some(y => y.id === x[field])) continue;
+    const box = bin[where].find(y => y.id === x[field]);
+    if (box) box.had = [...(box.had || []), x.id];
+    delete x[field];
+  }
+  for (const key of NEWEST_FIRST) LIVE[key][1](LIVE[key][0]().sort((a, b) => b.id - a.id));
+}
+const forget = test => { for (const key in bin) bin[key] = bin[key].filter(x => !test(x)); };
+function sweep() {
+  const old = x => Date.now() - x.deleted > BIN_DAYS * DAY;
+  if (!Object.values(bin).some(list => list.some(old))) return;
+  forget(old);
+  save();
+}
+/* Одна строка — одно удаление: запись или книга вместе со своими записями */
+function binRows() {
+  const rows = new Map();
+  for (const key of ['shelves', 'books', 'kinds', 'notes', 'diary']) for (const x of bin[key]) {
+    if (rows.has(x.deleted)) rows.get(x.deleted).inside++; else rows.set(x.deleted, { key, item: x, at: x.deleted, inside: 0 });
+  }
+  return [...rows.values()].sort((a, b) => b.at - a.at);
+}
+function binSign({ key, item }) {
+  return key === 'shelves' ? [SIGNS[item.sign] ? signIcon(item.sign) : icon(FOLDER), item.color] :
+    key === 'books' ? [signIcon(bookSign(item)), bookColor(item)] :
+    key === 'kinds' ? [signIcon(kindSign(item)), kindColor(item)] :
+    key === 'diary' ? [icon(SIGNS.pen[1]), 'plum'] : noteSign(item);
+}
+function aboutBin({ key, item, at, inside }) {
+  const name = { shelves: 'Полка', books: 'Книга', kinds: 'Категория', diary: 'Мысль' }[key] || (isWord(item) ? 'Слово' : 'Запись');
+  const left = Math.max(1, Math.ceil((at + BIN_DAYS * DAY - Date.now()) / DAY));
+  return name + (inside ? ' и ' + notesText(inside) : '') + ' · ещё ' + left + ' ' + { one: 'день', few: 'дня', many: 'дней' }[plural.select(left)];
+}
+const binName = ({ item }) => item.title || wordName(item);
+function bringBack(row) {
+  fromBin(row.at);
+  save();
+  render();
+}
+function askBin(row) {
+  const title = make('p', '', binName(row)), back = option('Вернуть', null, () => { $('ask').close(); bringBack(row); });
+  title.id = 'ask-title';
+  title.dir = 'auto';
+  const body = [];
+  if (row.item.text !== undefined && row.item.text.trim()) {
+    title.textContent = row.item.word || aboutBin(row);
+    const text = make('div', 'gone-text');
+    text.append(...row.item.text.trim().split(LINES).flatMap((part, i) => [...(i ? [make('hr')] : []), ...(part ? [paragraph(part)] : [])]));
+    body.push(text);
+  }
+  const drop = option('Удалить навсегда', null, () => { $('ask').close(); forget(x => x.deleted === row.at); save(); render(); });
+  drop.classList.add('danger');
+  const cancel = option('Отмена', null, () => $('ask').close());
+  cancel.autofocus = true;
+  openWindow(false, title, ...body, back, drop, cancel);
+}
+function renderTrash() {
+  sweep();
+  const rows = binRows();
+  if (!rows.length) return $('list').replaceChildren();
+  const clear = make('button', 'clear', 'Очистить корзину');
+  clear.onclick = () => ask('Очистить корзину?', [['Удалить всё навсегда', 'Вернуть будет уже нельзя', () => { forget(() => true); save(); render(); }]]);
+  const list = group(...rows.map(row => {
+    const line = make('div', 'gone'), open = pictureRow(...binSign(row), binName(row), aboutBin(row), () => askBin(row)), back = make('button', 'icon');
+    open.querySelector('.title').firstChild.dir = 'auto';
+    back.setAttribute('aria-label', 'Вернуть: ' + binName(row));
+    back.innerHTML = icon('M8.500 5L4 9.500l4.500 4.500M4 9.500h10.500a5 5 0 0 1 0 10H9');
+    back.onclick = () => bringBack(row);
+    line.append(open, back);
+    return line;
+  }));
+  $('list').replaceChildren(list, clear);
+}
+function trashRow() {
+  sweep();
+  const n = binRows().length;
+  return pictureRow(icon(TRASH), 'ash', 'Корзина', n ? 'Удалено: ' + n : 'Пусто', () => show({ type: 'trash' }));
 }
 
 /* Меню */
@@ -1812,8 +1956,8 @@ function renderMenu(message = '') {
       fact(SIGNS.pen[1], 'plum', 'Мыслей в дневнике', diary.length)),
     make('p', 'label gap', 'Копия'),
     pair,
-    file, note,
-    ...cloudRow().map(x => { x.classList.add('cloud'); return x; }));
+    file, note, group(...cloudRow(), trashRow()));
+  $('list').lastChild.classList.add('gap');
 }
 function backup() {
   return JSON.stringify({ app: 'biblioteka', version: 3, saved: new Date().toISOString(), shelves, books, kinds, notes, diary }, null, 1);
@@ -1881,6 +2025,8 @@ function restore(json) {
   kinds = mergedKinds;
   notes = [...notes, ...newNotes].sort(newestFirst);
   diary = [...diary, ...newDays].sort(newestFirst);
+  /* Вернулось из копии — значит, в корзине больше не нужно */
+  for (const key in bin) bin[key] = bin[key].filter(x => !LIVE[key][0]().some(y => y.id === x.id));
   save();
   return added ? 'Готово. Добавлено из копии: ' + added + '.' : 'Всё из этой копии уже есть в приложении.';
 }
@@ -2266,12 +2412,14 @@ function changed() {
   }
   current.text = text;
   if (inWords) current.word = $('word').value;
+  if (current.deleted) fromBin(current.deleted);
   const list = inDiary ? diary : notes;
   if (!list.includes(current)) list.unshift(current);   // удалили в другом окне, а здесь дописывают
   save(true);
 }
 $('add').onclick = () => view.type === 'library' ? askAdd() : ['shelf', 'books'].includes(view.type) ? askRename({ type: 'book' }) : view.type === 'diary' ? openDiary(null) : view.type === 'words' ? openWord(null) : openNote(null);
-$('discard').onclick = () => ask(inWords ? 'Удалить слово?' : inDiary ? 'Удалить мысль?' : 'Удалить запись?', [['Удалить', (inWords ? 'Вернуть его будет нельзя' : 'Вернуть её будет нельзя') + (!inDiary && thoughtsOn(current).length ? '. Мысли останутся в дневнике' : ''), () => {
+$('discard').onclick = () => ask(inWords ? 'Удалить слово?' : inDiary ? 'Удалить мысль?' : 'Удалить запись?', [['Удалить', 'Полежит в корзине 30 дней' + (!inDiary && thoughtsOn(current).length ? '. Мысли останутся в дневнике' : ''), () => {
+  if (hasText(current)) toBin([current]);
   notes = notes.filter(n => n !== current);
   diary = diary.filter(d => d !== current);
   save();
@@ -2343,7 +2491,10 @@ const sameId = id => x => String(x.id) === id;
 function joined(key, was, here, there) {
   const mix = { ...there };
   let extra = null;
+  /* В корзине остаётся только то, что удалили на обоих: вернули или дописали — значит, запись нужна */
+  if (!here.deleted || !there.deleted) { delete mix.deleted; delete mix.had; }
   for (const field of new Set([...Object.keys(here), ...Object.keys(there)])) {
+    if (field === 'deleted' || field === 'had') continue;
     const [a, b, c] = [was[field], here[field], there[field]].map(x => JSON.stringify(x));
     if (b === c || b === a) continue;
     if (field === 'log' && c !== a && here.log && there.log) {
@@ -2353,7 +2504,7 @@ function joined(key, was, here, there) {
     }
     if (field === 'text' && c !== a && there.text && here.text) {
       if (there.text.includes(here.text)) continue;
-      if (!here.text.includes(there.text)) extra = { ...there };
+      if (!here.text.includes(there.text)) { extra = { ...there }; delete extra.deleted; }
     }
     if (here[field] === undefined) delete mix[field]; else mix[field] = here[field];
   }
@@ -2369,8 +2520,10 @@ function takeRow(base, row) {
   const put = item => {
     if (here) { for (const field of Object.keys(here)) delete here[field]; Object.assign(here, item); }
     else { list.push(item); if (NEWEST_FIRST.includes(row.list)) list.sort((x, y) => y.id - x.id); }
+    set(list);
   };
   if (a === b) { if (there) put(there); else set(list.filter(x => x !== here)); return; }
+  if (a === c) return;         // там ничего не меняли, вернулось наше же — остаётся то, что здесь
   if (!there) return;          // там удалили, здесь дописали — оставляем
   if (!here) return put(there);   // здесь удалили, там дописали — возвращаем
   const [mix, extra] = joined(row.list, a ? JSON.parse(a) : {}, here, there);
@@ -2379,6 +2532,7 @@ function takeRow(base, row) {
     do extra.id++; while (list.some(x => x.id === extra.id));
     list.push(extra);
     list.sort((x, y) => y.id - x.id);
+    set(list);
   }
 }
 function toSend(base) {
@@ -2625,7 +2779,7 @@ function cloudRow() {
   const on = login && login.refresh;
   const row = pictureRow(icon(CLOUD_SIGN), 'sky', on ? 'Облако' : 'Войти в облако', on ? cloudText() : login ? cloudText() : 'Записи будут на всех твоих устройствах', askCloud);
   if (on) row.querySelector('small').classList.add('cloud-says');
-  return [group(row)];
+  return [row];
 }
 /* Клавиатура телефона закрывает низ экрана, и страница об этом не знает: подгоняем высоту сами */
 if (window.visualViewport) {
